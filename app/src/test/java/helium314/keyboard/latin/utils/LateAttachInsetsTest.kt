@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Insets
 import android.view.View
 import android.view.WindowInsets
+import android.widget.FrameLayout
 import androidx.test.core.app.ApplicationProvider
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -35,5 +36,22 @@ class LateAttachInsetsTest {
         view.applyWindowInsetsAfterLateAttach()
         assertEquals(navBar, view.paddingBottom)
         assertEquals(0, view.paddingTop)
+    }
+
+    @Test fun lateAttachedViewTakesThePaddingOfTheMainKeyboard() {
+        // the raw window insets report a navigation bar the keyboard window does not overlap (older Xiaomi,
+        // Realme): the main keyboard got no bottom padding in the regular pass, and the emoji view must match it
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val insets = WindowInsets.Builder()
+            .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, 126))
+            .build()
+        val parent = FrameLayout(context)
+        val main = View(context).apply { id = helium314.keyboard.latin.R.id.keyboard_view; setPadding(0, 0, 0, 7) }
+        val view = LateView(context, insets)
+        parent.addView(main)
+        parent.addView(view)
+        main.layout(0, 0, 100, 100)
+        view.applyWindowInsetsAfterLateAttach()
+        assertEquals(7, view.paddingBottom)
     }
 }

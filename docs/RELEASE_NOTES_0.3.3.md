@@ -1,0 +1,1 @@
+- Fixed a large empty band under the emoji panel on some phones (older Android versions, Xiaomi and Realme): the emoji and clipboard views now end exactly where the main keyboard does.

@@ -163,10 +163,19 @@ fun Int.dpToPx(resources: Resources) = TypedValueCompat.dpToPx(this.toFloat(), r
  * Views that fit system windows and are attached after the window's insets pass (e.g. the emoji and
  * clipboard views, inflated from ViewStubs on first use) never receive window insets on their own,
  * so their navigation bar bottom padding stays 0 and their bottom row ends up behind the
- * navigation bar. Apply the window's current insets right away and request a new insets pass.
+ * navigation bar. Take the padding of the main keyboard, a sibling that fits system windows as well and
+ * got the insets in the regular pass, and request a new insets pass.
+ *
+ * The window's raw insets are only a fallback before the main keyboard was laid out: on some older
+ * systems (Xiaomi and Realme, in some apps) they contain a navigation bar the keyboard window does not
+ * overlap, and the emoji view got an empty band of that height under its bottom row.
  */
 fun View.applyWindowInsetsAfterLateAttach() {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
+    val mainKeyboard = (parent as? ViewGroup)?.findViewById<View>(helium314.keyboard.latin.R.id.keyboard_view)
+    if (mainKeyboard != null && mainKeyboard !== this && mainKeyboard.isLaidOut) {
+        setPadding(mainKeyboard.paddingLeft, mainKeyboard.paddingTop, mainKeyboard.paddingRight, mainKeyboard.paddingBottom)
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
         rootWindowInsets?.let { dispatchApplyWindowInsets(it) }
+    }
     requestApplyInsets()
 }
