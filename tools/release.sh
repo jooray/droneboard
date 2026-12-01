@@ -6,7 +6,8 @@
 #   tools/release.sh publish         commit, tag, push and create the GitHub release (asks first)
 #
 # "prepare" expects docs/RELEASE_NOTES_<version>.md to exist. The version code is
-# 5000 + (minor - 1) * 100 + patch for 0.x (0.1.18 -> 5018, 0.2.0 -> 5100), and must grow.
+# 5000 + (minor - 1) * 100 + patch for 0.x (0.1.18 -> 5018, 0.2.0 -> 5100), and
+# major * 10000 + minor * 100 + patch for 1.x+ (1.0 -> 10000, 1.0.1 -> 10001), and must grow.
 # Signing reads ~/.apk-signing-keystore/signing.properties (or $APP_SIGNING_PROPERTIES), see
 # app/build.gradle.kts. Set EXPECTED_CERT_SHA256 to have the certificate of the APK checked.
 # Publishing to app stores is not part of this script.
@@ -19,12 +20,19 @@ die() { echo "release: $*" >&2; exit 1; }
 current_version() { sed -n 's/^ *versionName = "\(.*\)"/\1/p' "$GRADLE_FILE" | head -1; }
 current_code() { sed -n 's/^ *versionCode = \([0-9]*\)/\1/p' "$GRADLE_FILE" | head -1; }
 
-version_code() { # 0.MINOR.PATCH -> 5000 + (MINOR-1)*100 + PATCH
+version_code() {
     local major minor patch
     IFS=. read -r major minor patch <<<"$1"
-    [[ "$major" == 0 && "$minor" =~ ^[1-9][0-9]*$ && "$patch" =~ ^[0-9]+$ && "$patch" -lt 100 ]] \
-        || die "version must look like 0.MINOR.PATCH with PATCH below 100 (for 1.x extend version_code)"
-    echo $((5000 + (minor - 1) * 100 + patch))
+    if [[ "$major" == 0 ]]; then
+        [[ "$minor" =~ ^[1-9][0-9]*$ && "$patch" =~ ^[0-9]+$ && "$patch" -lt 100 ]] \
+            || die "0.x version must look like 0.MINOR.PATCH with PATCH below 100"
+        echo $((5000 + (minor - 1) * 100 + patch))
+    else
+        patch="${patch:-0}"
+        [[ "$major" =~ ^[1-9][0-9]*$ && "$minor" =~ ^[0-9]+$ && "$minor" -lt 100 && "$patch" =~ ^[0-9]+$ && "$patch" -lt 100 ]] \
+            || die "version must look like MAJOR.MINOR or MAJOR.MINOR.PATCH with MINOR and PATCH below 100"
+        echo $((major * 10000 + minor * 100 + patch))
+    fi
 }
 
 apk_path() { echo "app/build/outputs/apk/release/Droneboard_$(current_version)-release.apk"; }

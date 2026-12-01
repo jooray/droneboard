@@ -3,8 +3,12 @@ package helium314.keyboard.latin.suggestions
 
 import android.content.Context
 import android.os.Looper
+import android.text.InputType
 import android.view.ContextThemeWrapper
 import android.view.MotionEvent
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
@@ -25,7 +29,9 @@ import org.robolectric.annotation.Config
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -164,5 +170,46 @@ class SuggestionStripViewTest {
         firstWordView.performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(listOf(currentWord), picked)
+    }
+
+    @Test
+    fun inlineAutofillHidesToolbarOnPasswordFieldAndUsesWeightedWrapper() {
+        themedContext.prefs().edit(commit = true) {
+            putString(Settings.PREF_TOOLBAR_MODE, ToolbarMode.EXPANDABLE.name)
+            putBoolean(Settings.PREF_AUTO_SHOW_TOOLBAR, true)
+            putBoolean(Settings.PREF_AUTO_HIDE_TOOLBAR, true)
+        }
+        val passwordInfo = EditorInfo().apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+        Settings.getInstance().loadSettings(
+            themedContext,
+            themedContext.resources.configuration.locales[0],
+            helium314.keyboard.latin.InputAttributes(passwordInfo, false, themedContext.packageName)
+        )
+        // Confirm password field disables mAutoHideToolbar (which previously kept inline autofill hidden)
+        assertFalse(Settings.getValues().mAutoHideToolbar)
+
+        val strip = SuggestionStripView(themedContext, null)
+        strip.setToolbarVisibility(true)
+        val toolbarContainer = strip.findViewById<View>(R.id.toolbar_container)
+        val suggestionsStrip = strip.findViewById<LinearLayout>(R.id.suggestions_strip)
+        assertEquals(View.VISIBLE, toolbarContainer.visibility)
+        assertEquals(View.GONE, suggestionsStrip.visibility)
+
+        val chipView = TextView(themedContext).apply { text = "Bitwarden login" }
+        strip.setExternalSuggestionView(chipView, true)
+
+        assertTrue(strip.isInlineAutofillVisible)
+        assertEquals(View.GONE, toolbarContainer.visibility)
+        assertEquals(View.VISIBLE, suggestionsStrip.visibility)
+        assertEquals(2, suggestionsStrip.childCount)
+        val wrapperLp = suggestionsStrip.getChildAt(0).layoutParams as LinearLayout.LayoutParams
+        assertEquals(0, wrapperLp.width)
+        assertEquals(1f, wrapperLp.weight)
+
+        strip.clearInlineAutofill()
+        assertFalse(strip.isInlineAutofillVisible)
+        assertEquals(0, suggestionsStrip.childCount)
     }
 }

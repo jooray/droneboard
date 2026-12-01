@@ -103,9 +103,10 @@ public final class GestureStrokeRecognitionPoints {
 
     // TODO: Make this package private
     public void addDownEventPoint(final int x, final int y, final int elapsedTimeSinceFirstDown,
-            final int elapsedTimeSinceLastTyping) {
+            final long elapsedTimeSinceLastTyping) {
         reset();
-        if (elapsedTimeSinceLastTyping < Settings.getValues().mGestureFastTypingCooldown) {
+        if (elapsedTimeSinceLastTyping >= 0
+                && elapsedTimeSinceLastTyping < Settings.getValues().mGestureFastTypingCooldown) {
             mAfterFastTyping = true;
         }
         if (DEBUG) {

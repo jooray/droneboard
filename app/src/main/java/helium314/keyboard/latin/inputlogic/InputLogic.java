@@ -173,11 +173,19 @@ public final class InputLogic {
         startInput(combiningSpec, settingsValues, true);
     }
 
+    public boolean isInBatchInput() {
+        return mInputLogicHandler.isInBatchInput();
+    }
+
     /** @param isDifferentTextField false for an input restart in the same field, see InputLogicHandler#reset(boolean) */
     public void startInput(String combiningSpec, SettingsValues settingsValues, boolean isDifferentTextField) {
         mSuggestionStripSeq.incrementAndGet();
         mPendingAutoCorrectHolder = null;
         if (TypingSwipeRecorder.hasPending) TypingSwipeRecorder.settle(TypingSwipePolicy.Event.FINISH, null);
+        final boolean preserveOngoingBatch = !isDifferentTextField && mInputLogicHandler.isInBatchInput();
+        final CapsMode preservedBatchCapsMode = preserveOngoingBatch
+                ? mWordComposer.getCapitalizedModeAtStartComposingTime() : CapsMode.OFF;
+        final int preservedSpaceState = preserveOngoingBatch ? mSpaceState : SpaceState.NONE;
         mConnection.onStartInput();
         if (!mWordComposer.getTypedWord().isEmpty()) {
             // For messaging apps that offer send button, the IME does not get the opportunity
@@ -187,8 +195,11 @@ public final class InputLogic {
         }
         mWordComposer.restartCombining(combiningSpec);
         resetComposingState(true /* alsoResetLastComposedWord */);
+        if (preserveOngoingBatch) {
+            mWordComposer.setCapitalizedModeAtStartComposingTime(preservedBatchCapsMode);
+        }
         mDeleteCount = 0;
-        mSpaceState = SpaceState.NONE;
+        mSpaceState = preservedSpaceState;
         mRecapitalizeStatus.disable(); // Do not perform recapitalize until the cursor is moved once
         mCurrentlyPressedHardwareKeys.clear();
         mSuggestedWords = SuggestedWords.getEmptyInstance();
@@ -574,6 +585,7 @@ public final class InputLogic {
         if (TypingSwipeRecorder.hasPending) TypingSwipeRecorder.settle(TypingSwipePolicy.Event.SWIPE, null);
         handler.showGesturePreviewAndSetSuggestions(SuggestedWords.getEmptyBatchInstance(), false);
         handler.cancelUpdateSuggestionStrip();
+        handler.cancelResumeSuggestions();
         ++mAutoCommitSequenceNumber;
 
         mConnection.beginBatchEdit();

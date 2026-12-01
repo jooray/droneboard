@@ -195,6 +195,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private var suggestedWords = SuggestedWords.emptyInstance
     private var startIndexOfMoreSuggestions = 0
     private var isExternalSuggestionVisible = false // Required to disable the more suggestions if other suggestions are visible
+    var isInlineAutofillVisible = false
+        private set
     private val layoutHelper = SuggestionStripLayoutHelper(context, attrs, defStyle, wordViews, dividerViews, debugInfoViews)
     private val moreSuggestionsView = moreSuggestionsContainer.findViewById<MoreSuggestionsView>(R.id.more_suggestions_view).apply {
         val slidingListener = object : SimpleOnGestureListener() {
@@ -371,6 +373,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             context, suggestedWords, suggestionsStrip, this
         )
         isExternalSuggestionVisible = false
+        isInlineAutofillVisible = false
         updateKeys()
         updateMoreSuggestionsButtonState()
     }
@@ -378,14 +381,16 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     fun setExternalSuggestionView(view: View?, addCloseButton: Boolean) {
         clear()
         isExternalSuggestionVisible = true
+        isInlineAutofillVisible = addCloseButton
 
         if (addCloseButton) {
-            val wrapper = LinearLayout(context)
-            suggestionsStrip.doOnNextLayout {
-                wrapper.layoutParams = LinearLayout.LayoutParams(suggestionsStrip.width - 30.dpToPx(resources), LayoutParams.MATCH_PARENT)
+            if (view != null) {
+                val wrapper = LinearLayout(context).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)
+                }
+                wrapper.addView(view, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+                suggestionsStrip.addView(wrapper)
             }
-            wrapper.addView(view)
-            suggestionsStrip.addView(wrapper)
 
             val closeButton = createToolbarKey(context, ToolbarKey.CLOSE_HISTORY)
             closeButton.layoutParams = toolbarKeyLayoutParams
@@ -394,13 +399,23 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                 listener.removeExternalSuggestions()
             }
             suggestionsStrip.addView(closeButton)
+            // Always hide the toolbar for inline autofill (e.g. password manager chips), even in
+            // password or NO_SUGGESTIONS fields where mAutoHideToolbar is false.
+            setToolbarVisibility(false)
         } else if (view != null) {
             val lp = view.layoutParams ?: LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
             suggestionsStrip.addView(view, lp)
+            if (Settings.getValues().mAutoHideToolbar) setToolbarVisibility(false)
         }
 
-        if (Settings.getValues().mAutoHideToolbar) setToolbarVisibility(false)
         updateMoreSuggestionsButtonState()
+    }
+
+    fun clearInlineAutofill() {
+        if (!isInlineAutofillVisible) return
+        clear()
+        isExternalSuggestionVisible = false
+        isInlineAutofillVisible = false
     }
 
     private var swipePreparingView: View? = null
@@ -772,6 +787,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         updateToolbarExpandKeyDescription()
         pinnedKeys.visibility = VISIBLE
         isExternalSuggestionVisible = false
+        isInlineAutofillVisible = false
     }
 
     private fun updateToolbarExpandKeyDescription() {

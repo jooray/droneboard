@@ -252,6 +252,24 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         return sPointerTrackerQueue.isAnyInDraggingFinger();
     }
 
+    /** True while a finger is actively touching/moving on a letter key or already in a gesture swipe. */
+    public static boolean isAnyDetectingOrInGesture() {
+        if (sPointerTrackerQueue.size() == 0) {
+            return false;
+        }
+        if (sInGesture) {
+            return true;
+        }
+        final int trackersSize = sTrackers.size();
+        for (int i = 0; i < trackersSize; ++i) {
+            final PointerTracker tracker = sTrackers.get(i);
+            if (tracker.mIsDetectingGesture && !tracker.mIsTrackingForActionDisabled) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void cancelAllPointerTrackers() {
         sPointerTrackerQueue.cancelAllPointerTrackers();
     }
@@ -1221,6 +1239,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             return;
         }
         mIsTrackingForActionDisabled = true;
+        mIsDetectingGesture = false;
     }
 
     public boolean isInOperation() {
@@ -1306,6 +1325,14 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     private void onCancelEventInternal() {
         sTimerProxy.cancelKeyTimersOf(this);
         cancelEnterKeyGuardTimer();
+        if (mKeySwipeAllowed) {
+            mKeySwipeAllowed = false;
+            sInKeySwipe = false;
+            mInLongPressTrackpad = false;
+            mInHorizontalSwipe = false;
+            mInVerticalSwipe = false;
+            mTouchpadHandler.disableTouchpadMode();
+        }
         setReleasedKeyGraphics(mCurrentKey, true);
         resetKeySelectionByDraggingFinger();
         dismissPopupKeysPanel();

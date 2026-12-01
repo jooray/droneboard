@@ -431,6 +431,10 @@ public class SettingsValues {
         return mInputAttributes.isSameInputType(editorInfo);
     }
 
+    public boolean isSameAppTextFieldForOngoingGesture(final EditorInfo editorInfo) {
+        return mInputAttributes.isSameAppTextFieldForOngoingGesture(editorInfo);
+    }
+
     public boolean hasSameOrientation(final Configuration configuration) {
         return mDisplayOrientation == configuration.orientation;
     }

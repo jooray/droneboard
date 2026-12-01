@@ -1,0 +1,4 @@
+- Droneboard 1.0: ready for everyday use, out of beta.
+- Fixed back-to-back swiping in apps that restart input after each committed word (such as X and Firefox-based browsers): starting the next swipe immediately after lifting your finger no longer drops the gesture or hides the trail.
+- Fixed inline autofill suggestions from password managers (such as Bitwarden): login and password fields now automatically hide the toolbar to show inline credential chips, keep them visible across input restarts, and lay them out cleanly across toolbar modes.
+- Preserved automatic spacing and manual shift state across same-field input restarts during an active swipe, and fixed an uptime overflow after 24.8 days that could trigger the fast-typing swipe cooldown.

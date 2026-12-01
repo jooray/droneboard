@@ -65,7 +65,7 @@ public class BatchInputArbiter {
             sGestureFirstDownTime = downEventTime;
         }
         final int elapsedTimeSinceFirstDown = getElapsedTimeSinceFirstDown(downEventTime);
-        final int elapsedTimeSinceLastTyping = (int)(downEventTime - lastLetterTypingTime);
+        final long elapsedTimeSinceLastTyping = downEventTime - lastLetterTypingTime;
         mRecognitionPoints.addDownEventPoint(
                 x, y, elapsedTimeSinceFirstDown, elapsedTimeSinceLastTyping);
     }

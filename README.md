@@ -4,8 +4,6 @@
 
 Droneboard is an open-source Android keyboard that works entirely offline and feels like Gboard. It has no `INTERNET` permission. It types in two languages at once, swipes with an open swipe engine, and turns speech into text without switching keyboards.
 
-> **Status: beta (0.1.x).** It is good enough for daily use by people who like to report bugs. Expect rough edges.
-
 The name comes from drone ambient music. A swipe across the keys feels like someone sliding their hand along a synth keyboard and letting the note hang.
 
 ## Languages

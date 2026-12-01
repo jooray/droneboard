@@ -14,8 +14,6 @@ description: |
   It looks and behaves like Gboard: Material You colours, the typed word in the middle of the strip, no silent autocorrection, emoji search by any part of a word, and a trackpad on the space bar. Clipboard history, split and one-handed layouts and themes come from HeliBoard, which Droneboard is based on.
 
   On tablets and unfolded foldables it starts as a compact, phone-sized keyboard you can resize and move.
-
-  This is a beta.
 tags:
     - keyboard
     - input-method

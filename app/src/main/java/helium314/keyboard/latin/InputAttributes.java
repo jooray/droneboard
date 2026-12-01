@@ -8,6 +8,7 @@ package helium314.keyboard.latin;
 
 import android.os.Build;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.view.inputmethod.EditorInfo;
 
 import helium314.keyboard.latin.common.StringUtilsKt;
@@ -22,6 +23,7 @@ import static helium314.keyboard.latin.common.Constants.ImeOption.NO_FLOATING_GE
 import static helium314.keyboard.latin.common.Constants.ImeOption.NO_MICROPHONE;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 /**
  * Class to hold attributes of the input field.
@@ -151,9 +153,26 @@ public final class InputAttributes {
         return InputType.TYPE_NULL == mInputType;
     }
 
-    public boolean isSameInputType(final EditorInfo editorInfo) {
-        return editorInfo.inputType == mInputType && mEditorInfo != null
+    public boolean isSameInputType(@Nullable final EditorInfo editorInfo) {
+        if (editorInfo == null || mEditorInfo == null) return false;
+        final int adjustedInputType = AppWorkarounds.INSTANCE.adjustInputType(editorInfo.inputType, editorInfo.packageName);
+        return adjustedInputType == mInputType
                 && (mEditorInfo.imeOptions & EditorInfo.IME_FLAG_FORCE_ASCII) == (editorInfo.imeOptions & EditorInfo.IME_FLAG_FORCE_ASCII);
+    }
+
+    /**
+     * True when [editorInfo] still belongs to a non-password text field of the same app, so a
+     * mid-swipe input restart (e.g. an app tweaking text flags or restarting with restarting=false
+     * right after a swiped word commits) should not cancel the user's active gesture.
+     */
+    public boolean isSameAppTextFieldForOngoingGesture(@Nullable final EditorInfo editorInfo) {
+        if (editorInfo == null || mEditorInfo == null) return false;
+        if (!TextUtils.equals(mTargetApplicationPackageName, editorInfo.packageName)) return false;
+        if (mIsPasswordField || (mInputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT) return false;
+        final int adjustedInputType = AppWorkarounds.INSTANCE.adjustInputType(editorInfo.inputType, editorInfo.packageName);
+        if ((adjustedInputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT) return false;
+        return !InputTypeUtils.isPasswordInputType(adjustedInputType)
+                && !InputTypeUtils.isVisiblePasswordInputType(adjustedInputType);
     }
 
     private boolean hasNoMicrophoneKeyOption() {

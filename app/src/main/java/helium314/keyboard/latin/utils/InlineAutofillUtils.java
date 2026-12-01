@@ -15,6 +15,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.AttributeSet;
 import android.util.Size;
+import android.view.Gravity;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
@@ -86,8 +87,9 @@ public class InlineAutofillUtils {
         Bundle stylesBundle = stylesBuilder.build();
 
         final int height = context.getResources().getDimensionPixelSize(R.dimen.config_suggestions_strip_height);
-        final Size min = new Size(100, height);
-        final Size max = new Size(740, height);
+        final Size min = new Size(Math.min(100, height), height);
+        final int maxWidth = Math.max(740, context.getResources().getDisplayMetrics().widthPixels);
+        final Size max = new Size(maxWidth, height);
 
         // Three InlinePresentationSpec are required for some password managers
         final ArrayList<InlinePresentationSpec> presentationSpecs = new ArrayList<>();
@@ -103,6 +105,8 @@ public class InlineAutofillUtils {
     public static InlineContentClipView createView(final List<InlineSuggestion> inlineSuggestions,
                                                    final Context context) {
         LinearLayout container = new LinearLayout(context);
+        container.setOrientation(LinearLayout.HORIZONTAL);
+        container.setGravity(Gravity.CENTER_VERTICAL);
         for (InlineSuggestion inlineSuggestion : inlineSuggestions) {
             inlineSuggestion.inflate(context, new Size(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT), context.getMainExecutor(), (view) -> {
@@ -114,10 +118,12 @@ public class InlineAutofillUtils {
         HorizontalScrollView inlineSuggestionView = new HorizontalScrollView(context);
         inlineSuggestionView.setHorizontalScrollBarEnabled(false);
         inlineSuggestionView.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        inlineSuggestionView.addView(container);
+        inlineSuggestionView.addView(container, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         InlineContentClipView scrollableSuggestionsClip = new InlineContentClipView(context);
-        scrollableSuggestionsClip.addView(inlineSuggestionView);
+        scrollableSuggestionsClip.addView(inlineSuggestionView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         return scrollableSuggestionsClip;
     }
 
