@@ -34,4 +34,13 @@
     <string name="dictation_backspace_undo_summary">The first backspace right after dictation deletes everything that was just dictated</string>
     <string name="dictation_send_personal_words">Use personal dictionary words for dictation</string>
     <string name="dictation_send_personal_words_summary">Words from your personal dictionary are passed to Offline Speech to Text with each dictation, so that names and special terms are spelled right. They stay on the phone and the speech app does not keep them. When this is off, no words are passed.</string>
+    <string name="dictation_provider">Speech recognition app</string>
+    <string name="dictation_provider_description">The app that turns your dictation into text. The keyboard records the audio itself and hands it only to this app. Only apps that take audio from the keyboard are listed. An app marked “its own window” is a voice keyboard: the mic switches to it, it records and shows its own screen, then returns to this keyboard.</string>
+    <string name="dictation_provider_ostt">Offline Speech to Text (default)</string>
+    <string name="dictation_provider_voice_keyboard">%s (its own window)</string>
+    <string name="dictation_provider_ready_title">Ready for dictation</string>
+    <string name="dictation_provider_ready_summary">Your dictation is transcribed by %s.</string>
+    <string name="dictation_provider_ready_short">%s ready</string>
+    <string name="voice_provider_not_ready">%s isn\'t ready</string>
+    <string name="voice_provider_not_ready_detail">Open it, finish its setup (for example, download a speech model), then tap the mic again.</string>
 </resources>

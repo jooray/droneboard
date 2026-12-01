@@ -34,4 +34,13 @@
     <string name="dictation_backspace_undo_summary">Prvý backspace hneď po diktovaní zmaže všetko, čo sa práve nadiktovalo</string>
     <string name="dictation_send_personal_words">Použiť slová z osobného slovníka pri diktovaní</string>
     <string name="dictation_send_personal_words_summary">Slová z vášho osobného slovníka sa pri každom diktovaní odovzdajú aplikácii Offline Speech to Text, aby boli mená a odborné výrazy napísané správne. Zostávajú v telefóne a aplikácia na rozpoznávanie reči si ich neukladá. Po vypnutí sa neodovzdávajú žiadne slová.</string>
+    <string name="dictation_provider">Aplikácia na prepis reči</string>
+    <string name="dictation_provider_description">Aplikácia, ktorá prepíše vaše diktovanie na text. Klávesnica nahráva zvuk sama a odovzdá ho iba tejto aplikácii. Zobrazia sa len aplikácie, ktoré prijímajú zvuk od klávesnice. Aplikácia s označením „vlastné okno“ je hlasová klávesnica: mikrofón sa prepne na ňu, nahráva sama a ukáže vlastnú obrazovku, potom sa vráti na túto klávesnicu.</string>
+    <string name="dictation_provider_ostt">Offline Speech to Text (predvolená)</string>
+    <string name="dictation_provider_voice_keyboard">%s (vlastné okno)</string>
+    <string name="dictation_provider_ready_title">Pripravené na diktovanie</string>
+    <string name="dictation_provider_ready_summary">Vaše diktovanie prepisuje aplikácia %s.</string>
+    <string name="dictation_provider_ready_short">%s je pripravená</string>
+    <string name="voice_provider_not_ready">Aplikácia %s nie je pripravená</string>
+    <string name="voice_provider_not_ready_detail">Otvorte ju, dokončite jej nastavenie (napríklad stiahnite model reči) a potom znova ťuknite na mikrofón.</string>
 </resources>
