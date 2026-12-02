@@ -24,7 +24,7 @@ X = dict(
              "An AI agent can train it on your own computer. The <a href=\"{agents}\">page for agents</a> has the guide. If you would rather not do it yourself, the author can add your language for a small fee: write through the <a href=\"{contact}\">contact form</a> or on <a href=\"{nostr}\">Nostr</a>."),
         ],
         support="Droneboard is free and open source. <a href=\"{support}\">Support it and get an e-book</a>.",
-        support_short="support",
+        support_short="Support the project",
     ),
     sk=dict(
         h="jazyky",
@@ -42,7 +42,7 @@ X = dict(
              "AI agent ho vie natrénovať na vašom počítači. Návod je na <a href=\"{agents}\">stránke pre agentov</a>. Ak to nechcete robiť sami, autor vám jazyk pridá za malý poplatok: napíšte cez <a href=\"{contact}\">kontaktný formulár</a> alebo na <a href=\"{nostr}\">Nostr</a>."),
         ],
         support="Droneboard je zadarmo a open source. <a href=\"{support}\">Podporte ho a dostanete e-knihu</a>.",
-        support_short="podpora",
+        support_short="Podporiť projekt",
     ),
     cs=dict(
         h="jazyky",
@@ -60,7 +60,7 @@ X = dict(
              "AI agent ho umí natrénovat na vašem počítači. Návod je na <a href=\"{agents}\">stránce pro agenty</a>. Pokud to nechcete dělat sami, autor vám jazyk přidá za malý poplatek: napište přes <a href=\"{contact}\">kontaktní formulář</a> nebo na <a href=\"{nostr}\">Nostr</a>."),
         ],
         support="Droneboard je zdarma a open source. <a href=\"{support}\">Podpořte ho a dostanete e-knihu</a>.",
-        support_short="podpora",
+        support_short="Podpořit projekt",
     ),
     de=dict(
         h="sprachen",
@@ -78,7 +78,7 @@ X = dict(
              "Ein KI-Agent kann sie auf Ihrem eigenen Computer trainieren. Die Anleitung steht auf der <a href=\"{agents}\">Seite für Agenten</a>. Wenn Sie das nicht selbst machen möchten, fügt der Autor Ihre Sprache gegen eine kleine Gebühr hinzu: Schreiben Sie über das <a href=\"{contact}\">Kontaktformular</a> oder auf <a href=\"{nostr}\">Nostr</a>."),
         ],
         support="Droneboard ist kostenlos und quelloffen. <a href=\"{support}\">Unterstützen Sie es und erhalten Sie ein E-Book</a>.",
-        support_short="unterstützen",
+        support_short="Projekt unterstützen",
     ),
     es=dict(
         h="idiomas",
@@ -96,13 +96,14 @@ X = dict(
              "Un agente de IA puede entrenarlo en tu propio ordenador. La guía está en la <a href=\"{agents}\">página para agentes</a>. Si prefieres no hacerlo tú, el autor añade tu idioma por una pequeña tarifa: escribe por el <a href=\"{contact}\">formulario de contacto</a> o por <a href=\"{nostr}\">Nostr</a>."),
         ],
         support="Droneboard es gratis y de código abierto. <a href=\"{support}\">Apóyalo y recibe un libro electrónico</a>.",
-        support_short="apoyar",
+        support_short="Apoya el proyecto",
     ),
 )
 
 
 def support_url(code):
-    return SUPPORT.format(lang=code)
+    # the checkout speaks en, sk and cs only; de and es fall back to English
+    return SUPPORT.format(lang=code if code in ("en", "sk", "cs") else "en")
 
 
 def section(code, agents_href, nostr_href):

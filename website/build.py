@@ -55,7 +55,7 @@ T["en"] = dict(
     obt="Obtainium",
     cue="more features & details",
     feat_h="what it does today",
-    feat_p="The keyboard you already know, with the parts that usually live in someone’s cloud rebuilt to stay on your phone. It is a beta: good enough for daily use if you don’t mind reporting the odd bug.",
+    feat_p="The keyboard you already know, with the parts that usually live in someone’s cloud rebuilt to stay on your phone. It is ready for everyday typing, in more than one language at once.",
     side_a="side a — today",
     feats=[
         ("multilingual swipe",
@@ -127,7 +127,7 @@ T["en"] = dict(
         ("emoji data", "Unicode CLDR annotations and Signal’s emoji search data, via aosp-dictionaries."),
         ("type", "PT Sans by ParaType, SIL Open Font License."),
     ],
-    runout="Droneboard 0.1 beta · GPL-3.0 · built with AI assistance; contributions welcome",
+    runout="Droneboard 1.0 · GPL-3.0 · built with AI assistance; contributions welcome",
 )
 
 T["sk"] = dict(
@@ -146,7 +146,7 @@ T["sk"] = dict(
     obt="Obtainium",
     cue="ďalšie funkcie a podrobnosti",
     feat_h="čo vie už dnes",
-    feat_p="Klávesnica, na ktorú ste zvyknutí. Časti, ktoré inde bežia v cudzom cloude, tu ostávajú v telefóne. Je to beta: na každodenné písanie stačí, ak vám neprekáža občas nahlásiť chybu.",
+    feat_p="Klávesnica, na ktorú ste zvyknutí. Časti, ktoré inde bežia v cudzom cloude, tu ostávajú v telefóne. Je pripravená na každodenné písanie, aj vo viacerých jazykoch naraz.",
     side_a="strana a — dnes",
     feats=[
         ("viacjazyčné písanie potiahnutím",
@@ -218,7 +218,7 @@ T["sk"] = dict(
         ("údaje o emoji", "Anotácie Unicode CLDR a dáta Signalu na hľadanie emoji, cez aosp-dictionaries."),
         ("písmo", "PT Sans od ParaType, SIL Open Font License."),
     ],
-    runout="Droneboard 0.1 beta · GPL-3.0 · vyvíjané s pomocou AI, príspevky vítané",
+    runout="Droneboard 1.0 · GPL-3.0 · vyvíjané s pomocou AI, príspevky vítané",
 )
 
 T["cs"] = dict(
@@ -237,7 +237,7 @@ T["cs"] = dict(
     obt="Obtainium",
     cue="další funkce a podrobnosti",
     feat_h="co umí už dnes",
-    feat_p="Klávesnice, na kterou jste zvyklí. Části, které jinde běží v cizím cloudu, tady zůstávají v telefonu. Je to beta: na každodenní psaní stačí, pokud vám nevadí občas nahlásit chybu.",
+    feat_p="Klávesnice, na kterou jste zvyklí. Části, které jinde běží v cizím cloudu, tady zůstávají v telefonu. Je připravená na každodenní psaní, i ve více jazycích najednou.",
     side_a="strana a — dnes",
     feats=[
         ("vícejazyčné psaní tažením",
@@ -309,7 +309,7 @@ T["cs"] = dict(
         ("data emoji", "Anotace Unicode CLDR a data Signalu pro hledání emoji, přes aosp-dictionaries."),
         ("písmo", "PT Sans od ParaType, SIL Open Font License."),
     ],
-    runout="Droneboard 0.1 beta · GPL-3.0 · vyvíjeno s pomocí AI, příspěvky vítány",
+    runout="Droneboard 1.0 · GPL-3.0 · vyvíjeno s pomocí AI, příspěvky vítány",
 )
 
 T["de"] = dict(
@@ -328,7 +328,7 @@ T["de"] = dict(
     obt="Obtainium",
     cue="mehr funktionen und details",
     feat_h="was sie heute kann",
-    feat_p="Die Tastatur, die Sie kennen. Was anderswo in einer fremden Cloud läuft, bleibt hier auf dem Telefon. Es ist eine Beta: für den Alltag gut genug, wenn Sie ab und zu einen Fehler melden mögen.",
+    feat_p="Die Tastatur, die Sie kennen. Was anderswo in einer fremden Cloud läuft, bleibt hier auf dem Telefon. Sie ist bereit für den Alltag, auch in mehreren Sprachen gleichzeitig.",
     side_a="seite a — heute",
     feats=[
         ("mehrsprachig wischen",
@@ -400,7 +400,7 @@ T["de"] = dict(
         ("emoji-daten", "Unicode-CLDR-Annotationen und Signals Daten zur Emoji-Suche, über aosp-dictionaries."),
         ("schrift", "PT Sans von ParaType, SIL Open Font License."),
     ],
-    runout="Droneboard 0.1 Beta · GPL-3.0 · mit KI-Unterstützung gebaut; Beiträge willkommen",
+    runout="Droneboard 1.0 · GPL-3.0 · mit KI-Unterstützung gebaut; Beiträge willkommen",
 )
 
 T["es"] = dict(
@@ -419,7 +419,7 @@ T["es"] = dict(
     obt="Obtainium",
     cue="más funciones y detalles",
     feat_h="lo que hace hoy",
-    feat_p="El teclado que ya conoces. Lo que en otros vive en la nube de alguien, aquí se queda en tu teléfono. Es una beta: sirve para el día a día si no te importa avisar de algún fallo de vez en cuando.",
+    feat_p="El teclado que ya conoces. Lo que en otros vive en la nube de alguien, aquí se queda en tu teléfono. Está lista para el día a día, también en varios idiomas a la vez.",
     side_a="cara a — hoy",
     feats=[
         ("deslizar en varios idiomas",
@@ -491,7 +491,7 @@ T["es"] = dict(
         ("datos de emoji", "Anotaciones de Unicode CLDR y datos de búsqueda de emoji de Signal, a través de aosp-dictionaries."),
         ("tipografía", "PT Sans de ParaType, SIL Open Font License."),
     ],
-    runout="Droneboard 0.1 beta · GPL-3.0 · hecho con ayuda de IA; las contribuciones son bienvenidas",
+    runout="Droneboard 1.0 · GPL-3.0 · hecho con ayuda de IA; las contribuciones son bienvenidas",
 )
 
 # small, single-stroke icons (24px grid, 1.6 stroke) used inside the illustrated keyboard and the cue
