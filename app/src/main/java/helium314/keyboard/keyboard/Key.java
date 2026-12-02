@@ -501,7 +501,7 @@ public class Key implements Comparable<Key> {
     }
 
     public void markAsTopEdge(final KeyboardParams params) {
-        mHitBox.top = params.mTopPadding;
+        mHitBox.top = 0;
     }
 
     public void markAsBottomEdge(final KeyboardParams params) {

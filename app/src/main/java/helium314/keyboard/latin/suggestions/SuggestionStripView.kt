@@ -197,6 +197,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private var isExternalSuggestionVisible = false // Required to disable the more suggestions if other suggestions are visible
     var isInlineAutofillVisible = false
         private set
+    val isConfirmingDelete get() = confirmingDeleteWord != null
     private val layoutHelper = SuggestionStripLayoutHelper(context, attrs, defStyle, wordViews, dividerViews, debugInfoViews)
     private val moreSuggestionsView = moreSuggestionsContainer.findViewById<MoreSuggestionsView>(R.id.more_suggestions_view).apply {
         val slidingListener = object : SimpleOnGestureListener() {

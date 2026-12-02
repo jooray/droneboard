@@ -236,6 +236,11 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         sGestureEnabler.setGestureHandlingEnabledByUser(gestureHandlingEnabledByUser);
     }
 
+    /** True when gesture typing is currently active for the current keyboard and user settings. */
+    public static boolean shouldHandleGesture() {
+        return sGestureEnabler.shouldHandleGesture();
+    }
+
     public static PointerTracker getPointerTracker(final int id) {
         final ArrayList<PointerTracker> trackers = sTrackers;
 
@@ -250,6 +255,11 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
 
     public static boolean isAnyInDraggingFinger() {
         return sPointerTrackerQueue.isAnyInDraggingFinger();
+    }
+
+    /** True while an active gesture swipe is in progress. */
+    public static boolean isInGesture() {
+        return sInGesture;
     }
 
     /** True while a finger is actively touching/moving on a letter key or already in a gesture swipe. */
