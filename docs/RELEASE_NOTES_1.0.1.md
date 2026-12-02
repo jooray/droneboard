@@ -1,0 +1,1 @@
+- Fixed dropped fast swipes starting on the top row (q–p): touches landing slightly high in the keyboard's top padding or at the bottom edge of the suggestion strip now hand off cleanly to the keyboard instead of being swallowed by the suggestion strip.
