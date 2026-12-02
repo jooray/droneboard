@@ -34,4 +34,13 @@
     <string name="dictation_backspace_undo_summary">Die erste Rücktaste direkt nach dem Diktieren löscht alles, was gerade diktiert wurde</string>
     <string name="dictation_send_personal_words">Wörter aus dem persönlichen Wörterbuch beim Diktieren verwenden</string>
     <string name="dictation_send_personal_words_summary">Wörter aus Ihrem persönlichen Wörterbuch werden bei jedem Diktat an Offline Speech to Text übergeben, damit Namen und Fachbegriffe richtig geschrieben werden. Sie bleiben auf dem Smartphone und die Sprach-App speichert sie nicht. Ausgeschaltet werden keine Wörter übergeben.</string>
+    <string name="dictation_provider">App für die Spracherkennung</string>
+    <string name="dictation_provider_description">Die App, die Ihr Diktat in Text umwandelt. Die Tastatur nimmt den Ton selbst auf und gibt ihn nur an diese App weiter. Es werden nur Apps angezeigt, die Ton von der Tastatur annehmen. Eine App mit „eigenes Fenster“ ist eine Sprachtastatur: Das Mikrofon wechselt zu ihr, sie nimmt selbst auf und zeigt ihren eigenen Bildschirm, danach kehrt sie zu dieser Tastatur zurück.</string>
+    <string name="dictation_provider_ostt">Offline Speech to Text (Standard)</string>
+    <string name="dictation_provider_voice_keyboard">%s (eigenes Fenster)</string>
+    <string name="dictation_provider_ready_title">Bereit zum Diktieren</string>
+    <string name="dictation_provider_ready_summary">Ihr Diktat wird von %s geschrieben.</string>
+    <string name="dictation_provider_ready_short">%s bereit</string>
+    <string name="voice_provider_not_ready">%s ist nicht bereit</string>
+    <string name="voice_provider_not_ready_detail">Öffnen Sie die App, schließen Sie ihre Einrichtung ab (laden Sie zum Beispiel ein Sprachmodell herunter) und tippen Sie dann wieder auf das Mikrofon.</string>
 </resources>

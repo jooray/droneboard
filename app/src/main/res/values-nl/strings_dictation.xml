@@ -30,4 +30,13 @@
     <string name="dictation_use_bluetooth_mic">Microfoon van de headset gebruiken</string>
     <string name="dictation_use_bluetooth_mic_summary">Met een Bluetooth-headset verbonden neemt dicteren op via de microfoon daarvan. Zet dit uit om altijd met de telefoonmicrofoon op te nemen.</string>
     <string name="voice_text_in_clipboard">De gedicteerde tekst staat op het klembord</string>
+    <string name="dictation_provider">App voor spraakherkenning</string>
+    <string name="dictation_provider_description">De app die je dictaat omzet in tekst. Het toetsenbord neemt het geluid zelf op en geeft het alleen aan deze app. Alleen apps die geluid van het toetsenbord accepteren worden getoond. Een app met „eigen venster” is een spraaktoetsenbord: de microfoon schakelt ernaar over, het neemt zelf op en toont een eigen scherm, en gaat daarna terug naar dit toetsenbord.</string>
+    <string name="dictation_provider_ostt">Offline Speech to Text (standaard)</string>
+    <string name="dictation_provider_voice_keyboard">%s (eigen venster)</string>
+    <string name="dictation_provider_ready_title">Klaar om te dicteren</string>
+    <string name="dictation_provider_ready_summary">Je dictaat wordt uitgeschreven door %s.</string>
+    <string name="dictation_provider_ready_short">%s klaar</string>
+    <string name="voice_provider_not_ready">%s is niet klaar</string>
+    <string name="voice_provider_not_ready_detail">Open de app, rond de instelling af (download bijvoorbeeld een spraakmodel) en tik dan opnieuw op de microfoon.</string>
 </resources>
