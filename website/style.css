@@ -344,3 +344,25 @@ table.stats tr.us th, table.stats tr.us td { color: var(--ink); }
   .tracks.tips li { grid-template-columns: 2.4rem minmax(0, 1fr); grid-template-areas: "no h" ". fig" ". p"; grid-template-rows: auto; }
   .tracks.tips p { margin-top: 1rem; }
 }
+
+/* donation block: CSS-only currency tabs, plain GET forms, no script */
+.donate { position: relative; max-width: 28rem; margin-top: 1.5rem; }
+.donate > input { position: absolute; opacity: 0; pointer-events: none; }
+.donate-tabs { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
+.donate-tabs label {
+  min-height: 44px; min-width: 64px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--rule); color: var(--fog); cursor: pointer; font-size: 1rem;
+}
+.pane { display: none; gap: 0.5rem; }
+#dc-eur:checked ~ .pane-eur, #dc-usd:checked ~ .pane-usd, #dc-sats:checked ~ .pane-sats { display: flex; }
+#dc-eur:checked ~ .donate-tabs label[for="dc-eur"],
+#dc-usd:checked ~ .donate-tabs label[for="dc-usd"],
+#dc-sats:checked ~ .donate-tabs label[for="dc-sats"] { background: var(--red); border-color: var(--red); color: var(--ink); }
+#dc-eur:focus-visible ~ .donate-tabs label[for="dc-eur"],
+#dc-usd:focus-visible ~ .donate-tabs label[for="dc-usd"],
+#dc-sats:focus-visible ~ .donate-tabs label[for="dc-sats"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pane button {
+  flex: 1; min-height: 44px; font: inherit; font-size: 1.1rem; cursor: pointer;
+  background: transparent; color: var(--ink); border: 1px solid var(--fog);
+}
+.pane button:hover, .pane button:focus-visible { background: var(--slate-deep); outline: 2px solid var(--fog); outline-offset: 2px; }

@@ -18,6 +18,7 @@ import tips  # noqa: E402  the tips subpage
 import languages  # noqa: E402  the languages panel and the support link
 import agents  # noqa: E402  the page for AI agents 
 import crosspromo  # noqa: E402  cross-promotion block
+import donate  # noqa: E402  the donation block
 
 ROOT = Path(__file__).resolve().parent
 PLATE = ROOT.parent / "assets" / "plates" / "fog-photo.png"
@@ -662,8 +663,9 @@ def page(code):
     </div>
   </div>
   <p class="inst-note">{t['src']}</p>
-  <p class="inst-note">{languages.support_note(code)}</p>
 </section>
+
+{donate.section(code)}
 
 <section class="panel" id="nostr" aria-labelledby="nostr-h">
   <h2 id="nostr-h">{e(t['news_h'])}</h2>
