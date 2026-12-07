@@ -692,7 +692,7 @@ def page(code):
 </footer>
 
 <script src="{base}drone.js" defer></script>
-<script src="{base}nostr-live.js?v=1.0.1" defer></script>
+<script src="{base}nostr-live.js?v=1.1.0" defer></script>
 </body>
 </html>
 """
