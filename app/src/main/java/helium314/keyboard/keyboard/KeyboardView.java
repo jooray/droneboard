@@ -205,7 +205,10 @@ public class KeyboardView extends View {
         int scaledKeySize = (int) (scale * mKeyScaleForText);
         mKeyDrawParams.updateParams(scaledKeySize, mKeyVisualAttributes);
         mKeyDrawParams.updateParams(scaledKeySize, keyboard.mKeyVisualAttributes);
-        mPressedKeys.clear();
+        // The same Keyboard object is set again on many state updates (they are cached), possibly
+        // while a finger still holds one of its keys. Keep such keys tracked so that their release
+        // is drawn; forgetting them left the key baked as pressed in the static layer.
+        mPressedKeys.removeIf(key -> !key.isPressed() || !keyboard.hasKey(key));
         mOverriddenKeys.clear();
         invalidateAllKeys();
         requestLayout();
@@ -313,10 +316,17 @@ public class KeyboardView extends View {
                 mStaticKeyboardNode = new RenderNode("KeyboardStaticLayer");
             }
             mStaticKeyboardNode.setPosition(0, 0, width, height);
+            mOverriddenKeys.clear();
             final RecordingCanvas rc = mStaticKeyboardNode.beginRecording(width, height);
             try {
                 for (final Key key : keyboard.getSortedKeys()) {
                     onDrawKey(key, rc, mPaint);
+                    // A key baked in pressed state must stay overridden, so that releasing it
+                    // clips out the baked state and draws it unpressed. Check the key itself, not
+                    // only mPressedKeys: a key can be pressed without being tracked there.
+                    if (key.isPressed()) {
+                        mOverriddenKeys.add(key);
+                    }
                 }
             } finally {
                 mStaticKeyboardNode.endRecording();
@@ -326,12 +336,7 @@ public class KeyboardView extends View {
             mStaticNodeDirty = false;
             mInvalidateAllKeys = false;
             mInvalidatedKeys.clear();
-            mOverriddenKeys.clear();
-            // Any key already pressed during rebuild was baked in pressed state; keep it in
-            // mOverriddenKeys so releasing it clips out the baked state and draws it unpressed.
-            if (!mPressedKeys.isEmpty()) {
-                mOverriddenKeys.addAll(mPressedKeys);
-            }
+            mOverriddenKeys.addAll(mPressedKeys);
             canvas.drawRenderNode(mStaticKeyboardNode);
             return;
         }
