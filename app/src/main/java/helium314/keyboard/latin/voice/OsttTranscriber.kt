@@ -58,11 +58,16 @@ class DictationAudioProvider : FileProvider() {
  *
  * [words] gives the user's own words for a request (see [DictationWords]); they go with every request, whatever
  * the way, and are never logged.
+ *
+ * [provider] is the recognition service that transcribes (see [SpeechProviders]); OSTT unless the user picked
+ * another app. Another app gets the same caller-audio requests (live when its service declares the same
+ * capability, else pieces); the file route is OSTT's own extra and stays with OSTT.
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 class OsttTranscriber(
     private val context: Context,
     private val listener: Listener,
+    private val provider: ComponentName,
     private val words: () -> List<String> = { emptyList() },
 ) {
 
@@ -87,7 +92,7 @@ class OsttTranscriber(
         private const val PIECES_IN_MEMORY = 2
 
         /** OSTT's service says in its manifest how long a caller-audio request may last, in seconds. */
-        private const val META_CALLER_AUDIO_MAX_SECONDS = "app.offlinespeechtotext.capability.CALLER_AUDIO_MAX_SECONDS"
+        const val META_CALLER_AUDIO_MAX_SECONDS = "app.offlinespeechtotext.capability.CALLER_AUDIO_MAX_SECONDS"
         /** OSTT's service says in its manifest how many of the caller's words it reads per request. */
         private const val META_BIASING_STRINGS_MAX_COUNT = "app.offlinespeechtotext.capability.BIASING_STRINGS_MAX_COUNT"
         /** RecognizerIntent.EXTRA_BIASING_STRINGS; the name is spelled out as OSTT's contract does. */
@@ -109,7 +114,7 @@ class OsttTranscriber(
         /** OSTT's recognition service, or null when OSTT is not installed. */
         fun component(context: Context): ComponentName? = runCatching {
             context.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE).setPackage(OSTT_PACKAGE), 0)
-                .firstOrNull { it.serviceInfo.exported && it.serviceInfo.enabled }
+                .firstOrNull { it.serviceInfo.packageName == OSTT_PACKAGE && it.serviceInfo.exported && it.serviceInfo.enabled }
                 ?.let { ComponentName(it.serviceInfo.packageName, it.serviceInfo.name) }
         }.getOrNull()
 
@@ -159,6 +164,13 @@ class OsttTranscriber(
         val counted: Boolean = false,
     )
 
+    private val ostt = SpeechProviders.isOstt(provider)
+    /** how the log and the error details name the app that transcribes */
+    private val name = if (ostt) "Offline Speech to Text" else SpeechProviders.label(context, provider)
+
+    /** Whether this dictation may go to OSTT as one file; only OSTT knows that extra. */
+    private fun takesFiles(version: Long) = ostt && memory.useFile(version, declaresFileApi(context))
+
     private val memory = FileRouteMemory(object : FileRouteStore {
         override fun read(): String? = context.prefs().getString(PREF_FILE_ROUTE, null)
         override fun write(value: String) = context.prefs().edit { putString(PREF_FILE_ROUTE, value) }
@@ -202,14 +214,15 @@ class OsttTranscriber(
         val version = versionCode(context)
         val bound = capabilities.callerAudioMaxSeconds
         val feed = if (haveFile && LiveRoute.live(bound)) openLive() else null
-        val takesFiles = memory.useFile(version, declaresFileApi(context))
+        val takesFiles = takesFiles(version)
         val route = when {
             feed != null -> "live stream"
             !haveFile -> "pieces while recording (no place for a file)"
             takesFiles -> "one file after the stop"
             else -> "pieces after the stop"
         }
-        Log.i(TAG, "dictation route: $route (OSTT $version reads caller audio for $bound s, takes files: $takesFiles, " +
+        val who = if (ostt) "OSTT $version" else provider.flattenToShortString()
+        Log.i(TAG, "dictation route: $route ($who reads caller audio for $bound s, takes files: $takesFiles, " +
             "reads up to ${capabilities.biasingMaxCount} preferred words)")
         return feed
     }
@@ -231,13 +244,12 @@ class OsttTranscriber(
 
     private fun startLive(l: Live) {
         if (cancelled || live !== l || l.released || !l.session.streaming || l.recognizer != null) return
-        val c = component(context)
-        if (c == null) {
-            liveBroken(l, "Offline Speech to Text is not installed")
+        if (!SpeechProviders.available(context, provider)) {
+            liveBroken(l, "$name is not installed")
             return
         }
         try {
-            val r = SpeechRecognizer.createSpeechRecognizer(context, c)
+            val r = SpeechRecognizer.createSpeechRecognizer(context, provider)
             l.recognizer = r
             r.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) = Unit
@@ -287,7 +299,7 @@ class OsttTranscriber(
             LiveSession.Step.WAIT -> {
                 val wait = LiveRoute.finalTimeoutMs(l.durationMs)
                 Log.i(TAG, "recording of ${l.durationMs} ms was streamed live, waiting up to $wait ms for the text")
-                val t = Runnable { liveBroken(l, "no answer from Offline Speech to Text") }
+                val t = Runnable { liveBroken(l, "no answer from $name") }
                 l.timeout = t
                 main.postDelayed(t, wait)
             }
@@ -386,9 +398,14 @@ class OsttTranscriber(
     }
 
     private fun sendRecording(file: File, uri: Uri?, durationMs: Long) {
+        if (!ostt) {
+            Log.i(TAG, "recording of $durationMs ms goes in pieces (${provider.flattenToShortString()})")
+            submitInPieces(file)
+            return
+        }
         val version = versionCode(context)
         val declared = declaresFileApi(context)
-        if (uri == null || !memory.useFile(version, declared)) {
+        if (uri == null || !takesFiles(version)) {
             Log.i(TAG, "recording of $durationMs ms goes in pieces (OSTT $version, takes files: $declared, remembered: ${memory.support(version)})")
             submitInPieces(file)
             return
@@ -467,13 +484,12 @@ class OsttTranscriber(
     }
 
     private fun start(job: Job) {
-        val c = component(context)
-        if (c == null) {
-            fail(job, "Offline Speech to Text is not installed", busy = false, problem = Problem.NOT_INSTALLED)
+        if (!SpeechProviders.available(context, provider)) {
+            fail(job, "$name is not installed", busy = false, problem = Problem.NOT_INSTALLED)
             return
         }
         try {
-            val r = SpeechRecognizer.createSpeechRecognizer(context, c)
+            val r = SpeechRecognizer.createSpeechRecognizer(context, provider)
             recognizer = r
             r.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) = Unit
@@ -520,7 +536,7 @@ class OsttTranscriber(
                 val t = Runnable {
                     if (running !== job) return@Runnable
                     cleanup(cancelRecognizer = true)
-                    fail(job, "no answer from Offline Speech to Text", busy = true)
+                    fail(job, "no answer from $name", busy = true)
                 }
                 timeout = t
                 main.postDelayed(t, FileRoute.timeoutMs(job.durationMs))
@@ -534,7 +550,7 @@ class OsttTranscriber(
             val writeEnd = p[1]
             Thread({ feed(writeEnd, job.pcm) }, "droneboard-ostt-feed").start()
             // a newer request from another app can retire ours without an answer
-            val t = Runnable { if (running === job) retryOrFail(job, "no answer from Offline Speech to Text") }
+            val t = Runnable { if (running === job) retryOrFail(job, "no answer from $name") }
             timeout = t
             main.postDelayed(t, 60_000L + job.pcm.size * 3000L / RATE)
         } catch (t: Throwable) {
@@ -640,9 +656,9 @@ class OsttTranscriber(
         SpeechRecognizer.ERROR_AUDIO -> "audio error"
         SpeechRecognizer.ERROR_CLIENT -> "client error"
         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "insufficient permissions"
-        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Offline Speech to Text is busy"
-        SpeechRecognizer.ERROR_SERVER, SpeechRecognizer.ERROR_SERVER_DISCONNECTED -> "Offline Speech to Text disconnected"
-        SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE, SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED -> "no speech model in Offline Speech to Text"
+        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "$name is busy"
+        SpeechRecognizer.ERROR_SERVER, SpeechRecognizer.ERROR_SERVER_DISCONNECTED -> "$name disconnected"
+        SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE, SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED -> "no speech model in $name"
         else -> "recognition error $error"
     }
 }
