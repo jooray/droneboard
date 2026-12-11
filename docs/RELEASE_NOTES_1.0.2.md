@@ -1,0 +1,3 @@
+- Fixed keys that sometimes stayed drawn as pressed after fast typing with two thumbs. It only affected how the key looked; typing worked normally.
+- After dictation, a "Delete dictation" button appears in the suggestion strip. It removes what was just dictated and copies it to the clipboard, and an "Undo" button puts it back.
+- Backspace right after dictation deletes one character again. Taking back the whole dictation with the first backspace is now an option in the dictation settings, off by default.

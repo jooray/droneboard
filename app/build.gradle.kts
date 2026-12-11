@@ -32,8 +32,8 @@ android {
         applicationId = "today.cypherpunk.droneboard"
         minSdk = 21
         targetSdk = 37
-        versionCode = 10001
-        versionName = "1.0.1"
+        versionCode = 10002
+        versionName = "1.0.2"
         ndk {
             abiFilters.clear()
             // phones only; the x86 libraries (emulators) were 3.4 MB of the APK.
