@@ -811,6 +811,7 @@ public class LatinIME extends InputMethodService implements
     private void onStartInputInternal(EditorInfo editorInfo, boolean restarting) {
         super.onStartInput(editorInfo, restarting);
         if (!restarting) {
+            mDictation.onFinishInput();
             mPendingInlineSuggestionView = null;
             if (hasSuggestionStripView() && mSuggestionStripView.isInlineAutofillVisible()) {
                 mSuggestionStripView.clearInlineAutofill();
@@ -1048,6 +1049,7 @@ public class LatinIME extends InputMethodService implements
         if (hasSuggestionStripView()) mSuggestionStripView.showSwipeDictionaryPreparing(false);
         // Should do the following in onFinishInputInternal but until JB MR2 it's not called :(
         if (!keepOngoingGesture) {
+            mDictation.onFinishInput();
             mPendingInlineSuggestionView = null;
             if (hasSuggestionStripView() && mSuggestionStripView.isInlineAutofillVisible()) {
                 mSuggestionStripView.clearInlineAutofill();
@@ -1079,6 +1081,7 @@ public class LatinIME extends InputMethodService implements
         if (isInputViewShown()
                 && mInputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
                 composingSpanStart, composingSpanEnd, settingsValues)) {
+            mDictation.onCursorMoved();
             // we don't want to update a manually set shift state if selection changed towards one side
             // because this may end the manual shift, which is unwanted in case of shift + arrow keys for changing selection
             // todo: this is not fully implemented yet, and maybe should be behind a setting
@@ -1361,10 +1364,9 @@ public class LatinIME extends InputMethodService implements
             if (!mDictation.onMicKey())
                 mRichImm.switchToShortcutIme(this);
         }
-        // Droneboard: the first backspace right after dictation takes back the whole dictated block
+        // Droneboard: opt-in first backspace right after dictation takes back the whole dictated block
         if (mDictation.onKeyEvent(event.getKeyCode() == KeyCode.DELETE && !event.isKeyRepeat())) {
             mKeyboardSwitcher.updateShiftState(getCurrentAutoCapsState(), getCurrentRecapitalizeState());
-            mHandler.postResumeSuggestions(false);
             return;
         }
         InputTransaction completeInputTransaction =
@@ -1373,9 +1375,44 @@ public class LatinIME extends InputMethodService implements
         mKeyboardSwitcher.onEvent(event, getCurrentAutoCapsState(), getCurrentRecapitalizeState());
     }
 
-    /** for InputLogic */
+    /** for DictationController */
+    public boolean isTextBeforeCursor(@NonNull String text) {
+        return mInputLogic.isTextBeforeCursor(text);
+    }
+
+    /** for DictationController */
     public boolean deleteDictatedBlock(@NonNull String block) {
         return mInputLogic.deleteTextBeforeCursorIfPresent(block);
+    }
+
+    /** for DictationController */
+    public void onDictationTextChanged() {
+        mKeyboardSwitcher.updateShiftState(getCurrentAutoCapsState(), getCurrentRecapitalizeState());
+    }
+
+    /** for DictationController */
+    public void showDictationAction(@NonNull String label, @NonNull String iconName, boolean isDestructive,
+            @NonNull Runnable onAction, @NonNull Runnable onDismiss) {
+        if (!hasSuggestionStripView() || mSuggestionStripView.isInlineAutofillVisible()) {
+            return;
+        }
+        mHandler.cancelResumeSuggestions();
+        mHandler.cancelUpdateSuggestionStrip();
+        mSuggestionStripView.showDictationAction(label, iconName, isDestructive,
+                () -> { onAction.run(); return kotlin.Unit.INSTANCE; },
+                () -> { onDismiss.run(); return kotlin.Unit.INSTANCE; });
+    }
+
+    /** for DictationController */
+    public void dismissDictationAction(boolean resumeSuggestions) {
+        if (!hasSuggestionStripView() || !mSuggestionStripView.isDictationActionVisible()) {
+            return;
+        }
+        mSuggestionStripView.dismissDictationAction();
+        if (resumeSuggestions) {
+            setNeutralSuggestionStrip();
+            mHandler.postResumeSuggestions(false);
+        }
     }
 
     public void onTextInput(@Nullable String rawText) {
@@ -1391,6 +1428,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     public void onStartBatchInput() {
+        mDictation.onOtherInput();
         mInputLogic.onStartBatchInput(mSettings.getCurrent(), mKeyboardSwitcher, mHandler);
         mGestureConsumer.onGestureStarted(mRichImm.getCurrentSubtypeLocale(), mKeyboardSwitcher.getKeyboard());
     }
@@ -1449,6 +1487,9 @@ public class LatinIME extends InputMethodService implements
                 || suggestedWords instanceof PunctuationSuggestions
                 || suggestedWords.getInputStyle() == InputStyle.APPLICATION_SPECIFIED;
 
+        if (mSuggestionStripView.isDictationActionVisible()) {
+            return;
+        }
         if (noSuggestionsFromDictionaries && mSuggestionStripView.isInlineAutofillVisible()) {
             return;
         }
@@ -1493,6 +1534,7 @@ public class LatinIME extends InputMethodService implements
     // interface
     @Override
     public void pickSuggestionManually(SuggestedWordInfo suggestionInfo) {
+        mDictation.onOtherInput();
         InputTransaction completeInputTransaction = mInputLogic.onPickSuggestionManually(
                 mSettings.getCurrent(), suggestionInfo, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler);
         updateStateAfterInputTransaction(completeInputTransaction);
@@ -1519,7 +1561,8 @@ public class LatinIME extends InputMethodService implements
     // and there is a selection of text or it's the start of a line.
     @Override
     public void setNeutralSuggestionStrip() {
-        if (hasSuggestionStripView() && mSuggestionStripView.isInlineAutofillVisible()) {
+        if (hasSuggestionStripView() && (mSuggestionStripView.isInlineAutofillVisible()
+                || mSuggestionStripView.isDictationActionVisible())) {
             return;
         }
         final SettingsValues currentSettings = mSettings.getCurrent();

@@ -30,8 +30,11 @@
     <string name="dictation_use_bluetooth_mic">Používať mikrofón v slúchadlách</string>
     <string name="dictation_use_bluetooth_mic_summary">Keď sú pripojené Bluetooth slúchadlá, diktovanie nahráva z ich mikrofónu. Po vypnutí sa vždy nahráva mikrofónom v telefóne.</string>
     <string name="voice_text_in_clipboard">Nadiktovaný text je v schránke</string>
+    <string name="voice_delete_dictation">Zmazať diktovanie</string>
+    <string name="voice_undo_delete_dictation">Vrátiť</string>
+    <string name="voice_dismiss_dictation_action">Zavrieť</string>
     <string name="dictation_backspace_undo">Backspace vráti diktovanie</string>
-    <string name="dictation_backspace_undo_summary">Prvý backspace hneď po diktovaní zmaže všetko, čo sa práve nadiktovalo</string>
+    <string name="dictation_backspace_undo_summary">Prvý backspace hneď po diktovaní zmaže všetko, čo sa práve nadiktovalo, a skopíruje to do schránky</string>
     <string name="dictation_send_personal_words">Použiť slová z osobného slovníka pri diktovaní</string>
     <string name="dictation_send_personal_words_summary">Slová z vášho osobného slovníka sa pri každom diktovaní odovzdajú aplikácii Offline Speech to Text, aby boli mená a odborné výrazy napísané správne. Zostávajú v telefóne a aplikácia na rozpoznávanie reči si ich neukladá. Po vypnutí sa neodovzdávajú žiadne slová.</string>
 </resources>

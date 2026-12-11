@@ -27,6 +27,7 @@ import android.view.View
 import android.view.View.OnLongClickListener
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -197,6 +198,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private var isExternalSuggestionVisible = false // Required to disable the more suggestions if other suggestions are visible
     var isInlineAutofillVisible = false
         private set
+    var isDictationActionVisible = false
+        private set
     val isConfirmingDelete get() = confirmingDeleteWord != null
     private val layoutHelper = SuggestionStripLayoutHelper(context, attrs, defStyle, wordViews, dividerViews, debugInfoViews)
     private val moreSuggestionsView = moreSuggestionsContainer.findViewById<MoreSuggestionsView>(R.id.more_suggestions_view).apply {
@@ -339,8 +342,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun setToolbarVisibility(toolbarVisible: Boolean) {
-        if (toolbarVisible && confirmingDeleteWord != null) {
+        if (toolbarVisible && (confirmingDeleteWord != null || isDictationActionVisible)) {
             confirmingDeleteWord = null
+            isDictationActionVisible = false
+            isExternalSuggestionVisible = false
             suggestionsStrip.removeAllViews()
             layoutHelper.resetLayoutState()
         }
@@ -375,6 +380,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         )
         isExternalSuggestionVisible = false
         isInlineAutofillVisible = false
+        isDictationActionVisible = false
         updateKeys()
         updateMoreSuggestionsButtonState()
     }
@@ -417,6 +423,105 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         clear()
         isExternalSuggestionVisible = false
         isInlineAutofillVisible = false
+    }
+
+    /**
+     * Droneboard: shows a compact single-action pill (e.g. "Delete dictation" or "Undo") in the
+     * suggestion strip with a close button, matching the inline confirmation pill styling.
+     */
+    fun showDictationAction(
+        label: String,
+        iconName: String,
+        isDestructive: Boolean,
+        onAction: () -> Unit,
+        onDismiss: () -> Unit,
+    ) {
+        clear()
+        isExternalSuggestionVisible = true
+        isDictationActionVisible = true
+
+        val colors = Settings.getValues().mColors
+        val density = resources.displayMetrics.density
+        val textColor = colors.get(ColorType.KEY_TEXT)
+        val pillFill = colors.get(ColorType.KEY_BACKGROUND)
+        val strokeColor = ColorUtils.setAlphaComponent(textColor, 42)
+        val rippleColor = ColorUtils.setAlphaComponent(textColor, 28)
+
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+        }
+
+        val pillShape = GradientDrawable().apply {
+            cornerRadius = 18f * density
+            setColor(pillFill)
+            setStroke((1f * density).toInt().coerceAtLeast(1), strokeColor)
+        }
+        val icon = KeyboardIconsSet.instance.getNewDrawable(iconName, context)?.apply {
+            colors.setColor(this, if (isDestructive) ColorType.REMOVE_SUGGESTION_ICON else ColorType.TOOL_BAR_KEY)
+            val iconSize = (18f * density).toInt()
+            setBounds(0, 0, iconSize, iconSize)
+        }
+
+        val actionPill = TextView(context).apply {
+            text = label
+            setTextColor(textColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            gravity = Gravity.CENTER_VERTICAL
+            isSingleLine = true
+            ellipsize = TextUtils.TruncateAt.END
+            compoundDrawablePadding = (6f * density).toInt()
+            setCompoundDrawablesRelative(icon, null, null, null)
+            val hPad = (14f * density).toInt()
+            setPaddingRelative(hPad, 0, hPad, 0)
+            background = RippleDrawable(ColorStateList.valueOf(rippleColor), pillShape, null)
+            isHapticFeedbackEnabled = false
+            isSoundEffectsEnabled = false
+            setOnClickListener {
+                AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, it, HapticEvent.KEY_PRESS)
+                onAction()
+            }
+        }
+        val pillContainer = FrameLayout(context).apply {
+            val vMargin = (3f * density).toInt()
+            val pillLp = FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, Gravity.CENTER).apply {
+                topMargin = vMargin
+                bottomMargin = vMargin
+            }
+            addView(actionPill, pillLp)
+        }
+        row.addView(pillContainer, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+
+        val dismissBtn = ImageButton(context, null, R.attr.suggestionWordStyle).apply {
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            setImageDrawable(KeyboardIconsSet.instance.getNewDrawable(ToolbarKey.CLOSE_HISTORY.name, context))
+            colors.setColor(this, ColorType.TOOL_BAR_KEY)
+            colors.setBackground(this, ColorType.STRIP_BACKGROUND)
+            contentDescription = resources.getString(R.string.voice_dismiss_dictation_action)
+            val pad = (10f * density).toInt()
+            setPadding(pad, pad, pad, pad)
+            setOnClickListener {
+                AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, it, HapticEvent.KEY_PRESS)
+                onDismiss()
+            }
+        }
+        val dismissSize = (40f * density).toInt()
+        row.addView(dismissBtn, LinearLayout.LayoutParams(dismissSize, LayoutParams.MATCH_PARENT))
+
+        suggestionsStrip.addView(row)
+        setToolbarVisibility(false)
+        updateMoreSuggestionsButtonState()
+    }
+
+    fun dismissDictationAction() {
+        if (!isDictationActionVisible) return
+        clear()
+        isExternalSuggestionVisible = false
+        isDictationActionVisible = false
+        if (Settings.getValues().mToolbarMode == ToolbarMode.TOOLBAR_KEYS) {
+            setToolbarVisibility(true)
+        }
     }
 
     private var swipePreparingView: View? = null
@@ -745,6 +850,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     private fun clear() {
         confirmingDeleteWord = null
+        isDictationActionVisible = false
         pressedWordView = null
         pressedWordInfo = null
         suggestionsStrip.removeAllViews()

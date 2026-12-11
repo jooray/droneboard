@@ -23,12 +23,14 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.support.SupportAsk
 import helium314.keyboard.latin.utils.DirectBoot
+import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.prefs
 import java.io.File
 
@@ -52,8 +54,10 @@ class DictationController(private val ime: LatinIME) : VoiceInputView.Actions, O
         const val SAMPLE_RATE = 16_000
         /** Caller audio to a recognizer needs Android 13. */
         val supported get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-        /** how long after the last dictated piece one backspace still takes the whole block back */
+        /** how long after dictation (or deleting it) the strip action / opt-in backspace undo stays available */
         private const val UNDO_WINDOW_MS = 30_000L
+        /** grace period so belated onUpdateSelection callbacks from our own delete do not dismiss the Undo pill */
+        private const val CURSOR_SETTLE_MS = 300L
         /**
          * The longest single dictation. After this the recording ends as if the user had tapped the mic, and what
          * was said is transcribed. Half an hour is far more than anyone dictates in one go, and it bounds the file
@@ -82,10 +86,14 @@ class DictationController(private val ime: LatinIME) : VoiceInputView.Actions, O
     private var typedAny = false
     /** dictated text that could not be typed because its field went away; see [deliverUntyped] */
     private val untyped = StringBuilder()
-    /** what the last dictation typed, for taking it back with one backspace; see [onKeyEvent] */
+    /** what the last dictation typed, for the "Delete dictation" pill and opt-in backspace undo */
     private val typedBlock = StringBuilder()
     private var typedBlockAt = 0L
+    /** what was just deleted via the pill or opt-in backspace undo, for the 1-tap "Undo" pill */
+    private var deletedBlock: String? = null
+    private var deletedBlockAt = 0L
     private var typing = false
+    private val actionTimeout = Runnable { clearUndoState(resumeSuggestions = true) }
     private var focusRequest: AudioFocusRequest? = null
     /** a dictation has passed words of the personal dictionary along since the keyboard started; see [onStartInputView] */
     private var wordsUsed = false
@@ -152,13 +160,13 @@ class DictationController(private val ime: LatinIME) : VoiceInputView.Actions, O
             return
         }
         val editor = ime.currentInputEditorInfo
+        clearUndoState(resumeSuggestions = false)
         field = editor?.packageName to (editor?.fieldId ?: 0)
         errorShown = false
         notifiedListening = false
         listeningStartedAt = 0L
         typedAny = false
         untyped.setLength(0)
-        typedBlock.setLength(0)
         lastStatus = null
         rotation.reset()
         main.removeCallbacks(rotationTimeout)
@@ -411,6 +419,7 @@ class DictationController(private val ime: LatinIME) : VoiceInputView.Actions, O
             state = State.IDLE
             deliverUntyped()
             countDictation()
+            if (typedBlock.isNotEmpty() && isSameField()) showDeleteDictationAction()
         }
     }
 
@@ -420,6 +429,7 @@ class DictationController(private val ime: LatinIME) : VoiceInputView.Actions, O
         deliverUntyped()
         countDictation()
         if (!errorShown) hidePanel()
+        if (typedBlock.isNotEmpty() && isSameField()) showDeleteDictationAction()
     }
 
     /** A dictation that typed text is one action for the support ask (a number only). */
@@ -448,26 +458,125 @@ class DictationController(private val ime: LatinIME) : VoiceInputView.Actions, O
         typedBlockAt = SystemClock.elapsedRealtime()
     }
 
-    /** Anything typed by the user after dictation: the block is theirs now, backspace is a plain backspace again. */
+    /** Anything typed/swiped/picked by the user after dictation: the block is theirs now and the pill goes away. */
     fun onOtherInput() {
-        if (!typing) typedBlock.setLength(0)
+        if (!typing) clearUndoState(resumeSuggestions = false)
+    }
+
+    /** The user moved the cursor: dismiss the dictation action pill once the cursor leaves the dictated block. */
+    fun onCursorMoved() {
+        if (typing || state != State.IDLE) return
+        if (typedBlock.isNotEmpty()) {
+            val stillAtBlock = runCatching { ime.isTextBeforeCursor(typedBlock.toString()) }.getOrDefault(false)
+            if (!stillAtBlock) clearUndoState(resumeSuggestions = false)
+        } else if (deletedBlock != null && SystemClock.elapsedRealtime() - deletedBlockAt > CURSOR_SETTLE_MS) {
+            clearUndoState(resumeSuggestions = false)
+        }
+    }
+
+    /** Leaving the current text field: drop any pending delete/undo dictation action. */
+    fun onFinishInput() {
+        clearUndoState(resumeSuggestions = false)
     }
 
     /**
-     * Every key press comes through here. The first backspace after a dictation deletes the whole dictated block,
-     * like Gboard, as long as nothing was typed since, the block still stands right before the cursor and the
-     * dictation is fresh. Returns true when the key was used up that way.
+     * Every key press comes through here. By default, backspace acts normally (deletes one character) and
+     * dismisses the "Delete dictation" pill. When the user opts into [Settings.PREF_DICTATION_BACKSPACE_UNDO],
+     * the first backspace right after dictation deletes the whole block, copies it to the clipboard, and offers
+     * a 1-tap "Undo" pill. Returns true when the key was consumed.
      */
     fun onKeyEvent(backspace: Boolean): Boolean {
-        if (typedBlock.isEmpty()) return false
-        val block = typedBlock.toString()
-        val fresh = state == State.IDLE && SystemClock.elapsedRealtime() - typedBlockAt < UNDO_WINDOW_MS
-        if (state == State.IDLE) typedBlock.setLength(0) // while pieces are still coming, keys do not end the block
-        if (!backspace || !fresh) return false
-        if (!ime.prefs().getBoolean(Settings.PREF_DICTATION_BACKSPACE_UNDO, Defaults.PREF_DICTATION_BACKSPACE_UNDO)) return false
+        if (typedBlock.isEmpty() && deletedBlock == null) return false
+        if (state != State.IDLE) return false // while pieces are still coming, keys do not end the block
+        if (backspace && typedBlock.isNotEmpty()
+            && ime.prefs().getBoolean(Settings.PREF_DICTATION_BACKSPACE_UNDO, Defaults.PREF_DICTATION_BACKSPACE_UNDO)
+        ) {
+            return deleteCurrentDictation()
+        }
+        clearUndoState(resumeSuggestions = false)
+        return false
+    }
+
+    private fun isSameField(): Boolean {
         val editor = ime.currentInputEditorInfo ?: return false
-        if (field != (editor.packageName to editor.fieldId)) return false
-        return runCatching { ime.deleteDictatedBlock(block) }.getOrDefault(false)
+        return field == (editor.packageName to editor.fieldId)
+    }
+
+    private fun showDeleteDictationAction() {
+        main.removeCallbacks(actionTimeout)
+        main.postDelayed(actionTimeout, UNDO_WINDOW_MS)
+        ime.showDictationAction(
+            ime.getString(R.string.voice_delete_dictation),
+            KeyboardIconsSet.NAME_BIN,
+            true,
+            { deleteCurrentDictation() },
+            { clearUndoState(resumeSuggestions = true) },
+        )
+    }
+
+    private fun showUndoDeleteAction() {
+        main.removeCallbacks(actionTimeout)
+        main.postDelayed(actionTimeout, UNDO_WINDOW_MS)
+        ime.showDictationAction(
+            ime.getString(R.string.voice_undo_delete_dictation),
+            ToolbarKey.UNDO.name,
+            false,
+            { restoreDeletedDictation() },
+            { clearUndoState(resumeSuggestions = true) },
+        )
+    }
+
+    private fun deleteCurrentDictation(): Boolean {
+        if (typedBlock.isEmpty() || state != State.IDLE) return false
+        val block = typedBlock.toString()
+        val fresh = SystemClock.elapsedRealtime() - typedBlockAt < UNDO_WINDOW_MS
+        typedBlock.setLength(0)
+        main.removeCallbacks(actionTimeout)
+        if (!fresh || !isSameField()) {
+            ime.dismissDictationAction(true)
+            return false
+        }
+        val deleted = runCatching { ime.deleteDictatedBlock(block) }.getOrDefault(false)
+        if (!deleted) {
+            ime.dismissDictationAction(true)
+            return false
+        }
+        copyDeletedToClipboard(block)
+        deletedBlock = block
+        deletedBlockAt = SystemClock.elapsedRealtime()
+        ime.onDictationTextChanged()
+        showUndoDeleteAction()
+        return true
+    }
+
+    private fun restoreDeletedDictation() {
+        val block = deletedBlock
+        deletedBlock = null
+        main.removeCallbacks(actionTimeout)
+        ime.dismissDictationAction(false)
+        if (block.isNullOrEmpty() || !isSameField()) return
+        typing = true
+        try {
+            ime.onTextInput(block)
+        } finally {
+            typing = false
+        }
+    }
+
+    private fun clearUndoState(resumeSuggestions: Boolean) {
+        main.removeCallbacks(actionTimeout)
+        typedBlock.setLength(0)
+        deletedBlock = null
+        ime.dismissDictationAction(resumeSuggestions)
+    }
+
+    private fun copyDeletedToClipboard(block: String) {
+        val trimmed = block.trim()
+        if (trimmed.isEmpty()) return
+        if (Settings.getValues()?.mIncognitoModeEnabled == true) return
+        runCatching {
+            ime.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", trimmed))
+        }.onFailure { Log.w(TAG, "could not copy deleted dictated text", it) }
     }
 
     // ---- other audio ----

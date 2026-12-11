@@ -30,8 +30,11 @@
     <string name="dictation_use_bluetooth_mic">Usar el micrófono de los auriculares</string>
     <string name="dictation_use_bluetooth_mic_summary">Con unos auriculares Bluetooth conectados, el dictado graba con su micrófono. Si lo desactiva, siempre se graba con el micrófono del teléfono.</string>
     <string name="voice_text_in_clipboard">El texto dictado está en el portapapeles</string>
+    <string name="voice_delete_dictation">Borrar dictado</string>
+    <string name="voice_undo_delete_dictation">Deshacer</string>
+    <string name="voice_dismiss_dictation_action">Cerrar</string>
     <string name="dictation_backspace_undo">Retroceso deshace el dictado</string>
-    <string name="dictation_backspace_undo_summary">El primer retroceso justo después de dictar borra todo lo que se acaba de dictar</string>
+    <string name="dictation_backspace_undo_summary">El primer retroceso justo después de dictar borra todo lo que se acaba de dictar y lo copia al portapapeles</string>
     <string name="dictation_send_personal_words">Usar palabras del diccionario personal al dictar</string>
     <string name="dictation_send_personal_words_summary">Las palabras de su diccionario personal se pasan a Offline Speech to Text en cada dictado para que los nombres y los términos especiales se escriban bien. No salen del teléfono y la aplicación de voz no las guarda. Si lo desactiva, no se pasa ninguna palabra.</string>
 </resources>

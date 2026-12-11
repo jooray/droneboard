@@ -240,8 +240,14 @@ public final class InputLogic {
     }
 
     /**
-     * Clean up the input logic after input is finished.
+     * Droneboard: true when [text] stands immediately before the cursor with no selection active.
      */
+    public boolean isTextBeforeCursor(final String text) {
+        if (text.isEmpty() || mConnection.hasSelection()) return false;
+        final CharSequence before = mConnection.getTextBeforeCursor(text.length(), 0);
+        return before != null && text.contentEquals(before);
+    }
+
     /**
      * Droneboard: removes [text] when it is exactly what stands before the cursor (the block that dictation typed).
      * Returns false and changes nothing otherwise.
@@ -261,6 +267,9 @@ public final class InputLogic {
         return true;
     }
 
+    /**
+     * Clean up the input logic after input is finished.
+     */
     public void finishInput() {
         mSuggestionStripSeq.incrementAndGet();
         mPendingAutoCorrectHolder = null;
