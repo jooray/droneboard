@@ -4,6 +4,7 @@ package helium314.keyboard.latin.voice
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -75,6 +76,8 @@ class DictationController(private val ime: LatinIME) : VoiceInputView.Actions, O
     private var state = State.IDLE
     private var engine: RecordingEngine? = null
     private var transcriber: OsttTranscriber? = null
+    /** the recognition service of the last dictation that started; null: Offline Speech to Text */
+    private var provider: ComponentName? = null
     private var panel: VoiceInputView? = null
     /** The text field dictation started in; text is only typed back into the same one. */
     private var field: Pair<String?, Int>? = null
@@ -144,14 +147,26 @@ class DictationController(private val ime: LatinIME) : VoiceInputView.Actions, O
         when (state) {
             State.RECORDING -> stopRecording()
             State.TRANSCRIBING -> showProgress() // the text is on its way; the panel says so
-            State.IDLE -> if (panel != null) hidePanel() else start()
+            State.IDLE -> if (panel != null) hidePanel() else SpeechProviders.chosenVoiceKeyboard(ime)?.let { switchTo(it) } ?: start()
         }
         return true
     }
 
+    /**
+     * The user picked another app's voice keyboard: it shows its own dictation screen, records itself, types the
+     * text and switches back. Nothing of the keyboard's own dictation runs.
+     */
+    private fun switchTo(keyboard: SpeechProviders.VoiceKeyboard) {
+        Log.i(TAG, "switching to the voice keyboard ${keyboard.id}")
+        runCatching { ime.switchInputMethod(keyboard.id, keyboard.subtype) }
+            .onFailure { Log.w(TAG, "could not switch to the voice keyboard", it); start() }
+    }
+
     private fun start() {
-        val ostt = OsttTranscriber.component(ime)
-        if (ostt == null) {
+        // the app the user picked, or Offline Speech to Text; null only when that is the one and it is missing
+        val recognizer = SpeechProviders.chosen(ime)
+        provider = recognizer?.takeUnless { SpeechProviders.isOstt(it) }
+        if (recognizer == null) {
             showOsttProblem(if (OsttTranscriber.installed(ime)) OsttTranscriber.Problem.OTHER else OsttTranscriber.Problem.NOT_INSTALLED)
             return
         }
@@ -171,13 +186,13 @@ class DictationController(private val ime: LatinIME) : VoiceInputView.Actions, O
         rotation.reset()
         main.removeCallbacks(rotationTimeout)
         // decided here, before the microphone opens: how this dictation reaches Offline Speech to Text
-        val capabilities = OsttTranscriber.capabilities(ime, ostt)
+        val capabilities = OsttTranscriber.capabilities(ime, recognizer)
         // names from the personal dictionary go with every request of this dictation, if the user lets them
         if (capabilities.biasingMaxCount > 0) {
             wordsUsed = true
             DictationWords.refresh(ime)
         }
-        val t = OsttTranscriber(ime, this) { DictationWords.forRequest(ime, capabilities.biasingMaxCount) }
+        val t = OsttTranscriber(ime, this, recognizer) { DictationWords.forRequest(ime, capabilities.biasingMaxCount) }
         transcriber = t
         // a live request is only read for so long, so a streamed recording ends before that
         val maxSeconds = if (LiveRoute.live(capabilities.callerAudioMaxSeconds))
@@ -629,6 +644,15 @@ class DictationController(private val ime: LatinIME) : VoiceInputView.Actions, O
      */
     private fun showOsttProblem(problem: OsttTranscriber.Problem) {
         val help = VoiceInputView.Button.HELP
+        val other = provider
+        if (other != null) {
+            // another app transcribes: the OSTT texts would point the user to the wrong app
+            val name = SpeechProviders.label(ime, other)
+            showPanel(VoiceInputView.Mode.OSTT_NEEDS_SETUP,
+                ime.getString(R.string.voice_provider_not_ready, name), ime.getString(R.string.voice_provider_not_ready_detail),
+                VoiceInputView.Button.OPEN_OSTT, help)
+            return
+        }
         when (problem) {
             OsttTranscriber.Problem.NOT_INSTALLED -> showPanel(VoiceInputView.Mode.MISSING_OSTT,
                 ime.getString(R.string.voice_ostt_missing), ime.getString(R.string.voice_ostt_missing_detail),
@@ -685,7 +709,7 @@ class DictationController(private val ime: LatinIME) : VoiceInputView.Actions, O
     override fun onHelpTapped() = leaveFor(Intent(Intent.ACTION_VIEW, Uri.parse(helpUrl())))
 
     override fun onOpenOsttTapped() {
-        val launch = ime.packageManager.getLaunchIntentForPackage(OsttTranscriber.OSTT_PACKAGE)
+        val launch = ime.packageManager.getLaunchIntentForPackage(provider?.packageName ?: OsttTranscriber.OSTT_PACKAGE)
         leaveFor(launch ?: Intent(Intent.ACTION_VIEW, Uri.parse(OsttTranscriber.ZAPSTORE_URL)))
     }
 

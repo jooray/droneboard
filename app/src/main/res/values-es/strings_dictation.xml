@@ -37,4 +37,13 @@
     <string name="dictation_backspace_undo_summary">El primer retroceso justo después de dictar borra todo lo que se acaba de dictar y lo copia al portapapeles</string>
     <string name="dictation_send_personal_words">Usar palabras del diccionario personal al dictar</string>
     <string name="dictation_send_personal_words_summary">Las palabras de su diccionario personal se pasan a Offline Speech to Text en cada dictado para que los nombres y los términos especiales se escriban bien. No salen del teléfono y la aplicación de voz no las guarda. Si lo desactiva, no se pasa ninguna palabra.</string>
+    <string name="dictation_provider">App de reconocimiento de voz</string>
+    <string name="dictation_provider_description">La app que convierte su dictado en texto. El teclado graba el audio por sí mismo y solo se lo pasa a esta app. Solo se muestran las apps que aceptan audio del teclado. Una app marcada con «ventana propia» es un teclado de voz: el micrófono cambia a él, graba por sí mismo y muestra su propia pantalla, y luego vuelve a este teclado.</string>
+    <string name="dictation_provider_ostt">Offline Speech to Text (predeterminada)</string>
+    <string name="dictation_provider_voice_keyboard">%s (ventana propia)</string>
+    <string name="dictation_provider_ready_title">Listo para dictar</string>
+    <string name="dictation_provider_ready_summary">%s transcribe su dictado.</string>
+    <string name="dictation_provider_ready_short">%s lista</string>
+    <string name="voice_provider_not_ready">%s no está lista</string>
+    <string name="voice_provider_not_ready_detail">Ábrala, termine de configurarla (por ejemplo, descargue un modelo de voz) y vuelva a tocar el micrófono.</string>
 </resources>

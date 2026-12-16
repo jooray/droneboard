@@ -30,4 +30,13 @@
     <string name="dictation_use_bluetooth_mic">A headset mikrofonjának használata</string>
     <string name="dictation_use_bluetooth_mic_summary">Ha Bluetooth-headset csatlakozik, a diktálás annak mikrofonjáról vesz fel. Kikapcsolva mindig a telefon mikrofonja vesz fel.</string>
     <string name="voice_text_in_clipboard">A diktált szöveg a vágólapon van</string>
+    <string name="dictation_provider">Beszédfelismerő alkalmazás</string>
+    <string name="dictation_provider_description">Az alkalmazás, amely szöveggé alakítja a diktálást. A billentyűzet maga veszi fel a hangot, és csak ennek az alkalmazásnak adja át. Csak azok az alkalmazások jelennek meg, amelyek fogadják a billentyűzettől érkező hangot. A „saját ablak” jelölésű alkalmazás hangalapú billentyűzet: a mikrofon átvált rá, maga vesz fel és a saját képernyőjét mutatja, majd visszatér erre a billentyűzetre.</string>
+    <string name="dictation_provider_ostt">Offline Speech to Text (alapértelmezett)</string>
+    <string name="dictation_provider_voice_keyboard">%s (saját ablak)</string>
+    <string name="dictation_provider_ready_title">Kész a diktálásra</string>
+    <string name="dictation_provider_ready_summary">A diktálást a(z) %s írja le.</string>
+    <string name="dictation_provider_ready_short">%s kész</string>
+    <string name="voice_provider_not_ready">A(z) %s nem áll készen</string>
+    <string name="voice_provider_not_ready_detail">Nyissa meg, fejezze be a beállítását (például töltsön le egy beszédmodellt), aztán koppintson újra a mikrofonra.</string>
 </resources>
