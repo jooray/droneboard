@@ -400,8 +400,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             }
 
             val closeButton = createToolbarKey(context, ToolbarKey.CLOSE_HISTORY)
-            closeButton.layoutParams = toolbarKeyLayoutParams
-            setupKey(closeButton, Settings.getValues().mColors)
+            closeButton.layoutParams = LinearLayout.LayoutParams(toolbarKeyLayoutParams.width, LayoutParams.MATCH_PARENT)
+            setupKey(closeButton, Settings.getValues().mColors, weight = 0f)
             closeButton.setOnClickListener {
                 listener.removeExternalSuggestions()
             }
@@ -926,10 +926,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         pinnedKeys.addView(copy)
     }
 
-    private fun setupKey(view: ImageButton, colors: Colors) {
+    private fun setupKey(view: ImageButton, colors: Colors, weight: Float = 1f) {
         view.setOnClickListener(this)
         view.setOnLongClickListener(this)
-        (view.layoutParams as LinearLayout.LayoutParams).weight = 1f
+        (view.layoutParams as LinearLayout.LayoutParams).weight = weight
         colors.setColor(view, ColorType.TOOL_BAR_KEY)
         colors.setBackground(view, ColorType.STRIP_BACKGROUND)
         setToolbarButtonActivatedState(view, colors)

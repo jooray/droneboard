@@ -207,6 +207,9 @@ class SuggestionStripViewTest {
         val wrapperLp = suggestionsStrip.getChildAt(0).layoutParams as LinearLayout.LayoutParams
         assertEquals(0, wrapperLp.width)
         assertEquals(1f, wrapperLp.weight)
+        val closeLp = suggestionsStrip.getChildAt(1).layoutParams as LinearLayout.LayoutParams
+        assertEquals(0f, closeLp.weight)
+        assertEquals(themedContext.resources.getDimensionPixelSize(R.dimen.config_suggestions_strip_edge_key_width), closeLp.width)
 
         strip.clearInlineAutofill()
         assertFalse(strip.isInlineAutofillVisible)
