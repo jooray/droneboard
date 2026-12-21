@@ -175,6 +175,8 @@ object Defaults {
     const val PREF_POPUP_KEYS_HINT_ORDER = POPUP_KEYS_LABEL_DEFAULT
     const val PREF_SHOW_POPUP_HINTS = false
     const val PREF_SHOW_SYMBOL_HINTS = true
+    const val PREF_FLICK_SYMBOLS = false
+    const val PREF_FLICK_SENSITIVITY = 3 // FlickInput: 1 needs the longest pull, 5 the shortest
     const val PREF_SHOW_TLD_POPUP_KEYS = true
     const val PREF_POPUP_EDIT_ACTIONS = true
     const val PREF_ENTER_KEY_DELAY = 0

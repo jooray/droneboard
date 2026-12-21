@@ -28,6 +28,7 @@ import helium314.keyboard.keyboard.internal.GestureStrokeDrawingParams;
 import helium314.keyboard.keyboard.internal.GestureStrokeDrawingPoints;
 import helium314.keyboard.keyboard.internal.GestureStrokeRecognitionParams;
 import helium314.keyboard.keyboard.internal.PointerTrackerQueue;
+import helium314.keyboard.keyboard.internal.PopupKeySpec;
 import helium314.keyboard.keyboard.internal.TimerProxy;
 import helium314.keyboard.keyboard.internal.TypingTimeRecorder;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
@@ -173,6 +174,12 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     private boolean mIsAllowedDraggingFinger;
     // true if a keyswipe gesture is enabled and warranted.
     private boolean mKeySwipeAllowed = false;
+    // Droneboard: while the stroke can still end as a flick (see FlickInput), the key it started on and the
+    // popup key the flick types; null otherwise
+    @Nullable
+    private Key mFlickKey;
+    @Nullable
+    private PopupKeySpec mFlickSymbol;
     private static boolean sInKeySwipe = false;
 
     // Touchpad mode for cursor control
@@ -828,6 +835,24 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             mStartY = y;
             mStartTime = SystemClock.elapsedRealtime();
         }
+        armFlick(key);
+    }
+
+    /** A flick is only possible for one finger on a character key of the main keyboard, with the setting on. */
+    private void armFlick(@Nullable final Key key) {
+        clearFlick();
+        if (key == null || !Settings.getValues().mFlickSymbols || mKeySwipeAllowed || sInGesture
+                || mKeyDetector.alwaysAllowsKeySelectionByDraggingFinger() || getActivePointerTrackerCount() != 1)
+            return;
+        final PopupKeySpec symbol = FlickInput.symbolOf(key);
+        if (symbol == null) return;
+        mFlickKey = key;
+        mFlickSymbol = symbol;
+    }
+
+    private void clearFlick() {
+        mFlickKey = null;
+        mFlickSymbol = null;
     }
 
     private void startKeySelectionByDraggingFinger(Key key) {
@@ -881,7 +906,8 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         if (isShowingPopupKeysPanel()) {
             return;
         }
-        if (!sInGesture && key != null && Character.isLetter(key.getCode())
+        // a stroke that can still end as a flick does not start a gesture yet; its points are kept
+        if (!sInGesture && key != null && Character.isLetter(key.getCode()) && mFlickSymbol == null
                 && mBatchInputArbiter.mayStartBatchInput(this)) {
             sListener.resetMetaState(); // avoid metaState getting stuck, doesn't work with gesture typing anyway
             sInGesture = true;
@@ -1095,6 +1121,24 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             return;
         }
 
+        if (mFlickSymbol != null) {
+            final Key flickKey = mFlickKey;
+            if (oldKey == flickKey && FlickInput.stillPossible(x - mStartX, y - mStartY, flickKey.getWidth(), flickKey.getHeight())) {
+                // the key stays pressed and nothing is sent until the finger is lifted; the points still go to
+                // the gesture recognizer, so a swipe that leaves the flick shape later has its whole path
+                final Key keyUnder = onMoveKey(x, y);
+                if (sGestureEnabler.shouldHandleGesture()) {
+                    onGestureMoveEvent(x, y, eventTime, true, keyUnder);
+                }
+                if (keyUnder != flickKey || y - mStartY >= FlickInput.threshold(Settings.getValues().mFlickSensitivity, flickKey.getHeight())) {
+                    sTimerProxy.cancelLongPressTimersOf(this);
+                }
+                return;
+            }
+            // not a flick any more: from here on the stroke is handled as it always was
+            clearFlick();
+        }
+
         final Key newKey = onMoveKey(x, y);
         final int lastX = mLastX;
         final int lastY = mLastY;
@@ -1218,6 +1262,16 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             }
         }
 
+        final Key flickKey = mFlickKey;
+        final PopupKeySpec flickSymbol = mFlickSymbol;
+        clearFlick();
+        if (flickSymbol != null && !sInGesture && !mIsTrackingForActionDisabled && currentKey == flickKey
+                && FlickInput.isFlick(x - mStartX, y - mStartY, flickKey.getWidth(), flickKey.getHeight(),
+                        Settings.getValues().mFlickSensitivity)) {
+            sendFlickSymbol(flickSymbol, eventTime);
+            return;
+        }
+
         if (sInGesture) {
             if (currentKey != null) {
                 callListenerOnRelease(currentKey, currentKey.getCode(), true);
@@ -1259,6 +1313,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     public void onLongPressed() {
         sTimerProxy.cancelLongPressTimersOf(this);
         cancelEnterKeyGuardTimer();
+        clearFlick(); // a long press that fired wins over a flick
         if (isShowingPopupKeysPanel()) {
             return;
         }
@@ -1335,6 +1390,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     private void onCancelEventInternal() {
         sTimerProxy.cancelKeyTimersOf(this);
         cancelEnterKeyGuardTimer();
+        clearFlick();
         if (mKeySwipeAllowed) {
             mKeySwipeAllowed = false;
             sInKeySwipe = false;
@@ -1433,6 +1489,17 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         // less than 15% of width from edge
         return x > key.getX() + key.getWidth() * 0.15 && x < key.getX() + key.getWidth() * 0.85
                 && y > key.getY() + key.getHeight() * 0.15 && y < key.getY() + key.getHeight() * 0.85;
+    }
+
+    /** Types the flick's popup key the way choosing it in the long-press popup does. */
+    private void sendFlickSymbol(@NonNull final PopupKeySpec symbol, final long eventTime) {
+        final int code = symbol.mCode;
+        sTypingTimeRecorder.onCodeInput(code, eventTime);
+        if (code == KeyCode.MULTIPLE_CODE_POINTS) {
+            sListener.onTextInput(symbol.mOutputText);
+        } else {
+            sListener.onCodeInput(code, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false);
+        }
     }
 
     private void detectAndSendKey(final Key key, final int x, final int y, final long eventTime) {

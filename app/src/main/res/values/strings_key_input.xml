@@ -4,4 +4,14 @@
     <!-- Switch: the small symbol drawn in the corner of letter keys (e.g. @ on a). Off leaves only the digits on the top row. -->
     <string name="show_symbol_hints">Show symbols on letter keys</string>
     <string name="show_symbol_hints_summary">When off, only the digits on the top row stay. Long press still offers every symbol.</string>
+    <!-- Switch: pull a key down to type the symbol shown in its corner (Gboard calls it "flick keys to enter symbols") -->
+    <string name="flick_symbols">Flick down for symbols</string>
+    <string name="flick_symbols_summary">Pull a key down to type the symbol in its corner. A longer swipe still types a word.</string>
+    <!-- How far a key must be pulled down; five steps -->
+    <string name="flick_sensitivity">Flick sensitivity</string>
+    <string name="flick_sensitivity_low">Low</string>
+    <string name="flick_sensitivity_medium_low">Medium low</string>
+    <string name="flick_sensitivity_normal">Normal</string>
+    <string name="flick_sensitivity_medium_high">Medium high</string>
+    <string name="flick_sensitivity_high">High</string>
 </resources>
