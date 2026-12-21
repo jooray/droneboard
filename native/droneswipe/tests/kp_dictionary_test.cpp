@@ -171,6 +171,18 @@ int main(int argc, char** argv) {
     // trie
     expect_rejected("TCHS not monotonic", valid, [&](Bytes& b) { wr32(b, at(b, "TCHS", 1), rd32(b, at(b, "TCHS", 3)) + 5); });
     expect_rejected("TCHS child past n_nodes", valid, [&](Bytes& b) { wr32(b, at(b, "TCHS", n_nodes - 1), n_nodes + 1000); });
+    // the decoder trusts the shape of the trie: children are deeper and have larger ids, and
+    // without the "non a-z" flag every node below the root is a letter a-z
+    auto sec_off = [&](const Bytes& b, const char* tag) { Sec s{}; find_sec(b, tag, s); return (size_t)s.off; };
+    expect_rejected("child one level too deep", valid, [&](Bytes& b) {
+        const size_t c = rd32(b, at(b, "TCHS", 0));  // first child of the root (BFS)
+        const size_t o = sec_off(b, "TNDP") + c * 2;
+        b[o] = (uint8_t)(b[o] + 1);
+    });
+    expect_rejected("node char outside a-z without the flag", valid, [&](Bytes& b) {
+        wr32(b, 8, rd32(b, 8) & ~2u);  // clear kFlagTrieHasNonAz
+        b[sec_off(b, "TNCH") + 1] = '\'';
+    });
     expect_rejected("TNTM key path id >= n_kps", valid, [&](Bytes& b) {
         for (uint32_t n = 0; n < n_nodes; ++n) if ((int32_t)rd32(b, at(b, "TNTM", n)) >= 0) { wr32(b, at(b, "TNTM", n), n_kps); break; }
     });

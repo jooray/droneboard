@@ -46,6 +46,22 @@ int main(int argc, char **argv) {
     g_path = std::string(getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp") + "/dict_mutate_test.dict";
 
     int failures = 0;
+    {
+        // codePointTable given twice, a short table first: the reader keeps the first one, so a
+        // one-byte character that only the second table covers would index past the first
+        const std::string key = "codePointTable";
+        Bytes b = {0x9B, 0xC1, 0x3A, 0xFE, 0x00, 0xCA, 0x00, 0x00, 0, 0, 0, 0};
+        auto attr = [&](size_t n) {
+            b.insert(b.end(), key.begin(), key.end()); b.push_back(0x1F);
+            b.insert(b.end(), n, 'a'); b.push_back(0x1F);
+        };
+        attr(1);
+        attr(224);
+        put32be(b, 8, (uint32_t)b.size());
+        for (uint8_t x : {0x01, 0x10, 0xFF, 0x80}) b.push_back(x);  // one terminal node, char index 223
+        if (load(b)) { std::cerr << "FAIL: accepted a repeated codePointTable\n"; ++failures; }
+        else std::cout << "ok   repeated codePointTable rejected\n";
+    }
     for (const auto &seed : seeds) {
         std::ifstream in(seed, std::ios::binary);
         const Bytes valid((std::istreambuf_iterator<char>(in)), {});

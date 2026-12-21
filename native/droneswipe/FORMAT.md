@@ -36,6 +36,12 @@ of `KpDictionary` and is cleanly `munmap`ped in `~KpDictionary()`.
 | 52 | reserved | u32 | `0` |
 | 56 | directory | `n_sections × (char[4] tag, u32 offset, u32 length)` | 8-byte aligned offsets from file start |
 
+`load_v2_buffer()` checks the whole file before it is used and refuses it otherwise: every
+offset, id and prefix sum must stay inside its section or pool, every string must end with its
+`NUL`, every child must have a larger node id than its parent and be exactly one level deeper
+(`TNDP`), the root has depth 0, and without flag bit 1 every node below the root must be a
+letter `a`–`z`. A writer has to keep to these rules or its file will not load.
+
 ### Sections (v2)
 
 | Tag | Required | Layout | Meaning |

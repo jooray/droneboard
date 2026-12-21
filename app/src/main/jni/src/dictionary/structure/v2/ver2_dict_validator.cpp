@@ -121,7 +121,10 @@ bool validateHeader(const Reader &file, const int headerSize, int *const outCode
                 &length, nullptr)) {
             return false;
         }
-        if (attributeKeyIs(key, "codePointTable")) *outCodePointTableSize = length;
+        // the reader keeps the first value of a repeated key (std::map::insert), so must we
+        if (*outCodePointTableSize == NO_CODE_POINT_TABLE && attributeKeyIs(key, "codePointTable")) {
+            *outCodePointTableSize = length;
+        }
     }
     return true;
 }

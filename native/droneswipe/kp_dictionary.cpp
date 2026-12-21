@@ -579,9 +579,10 @@ bool KpDictionary::load_v2_buffer(const uint8_t* base, size_t size) {
         std::memcpy(&v, t, 4);
         return v;
     };
-    auto get_sec = [&](const char t[4], size_t min_bytes, size_t align, const uint8_t*& out_p, size_t& out_len) -> bool {
+    // min_bytes in 64 bits: a count read from the file times an element size must not wrap on 32-bit ABIs
+    auto get_sec = [&](const char t[4], uint64_t min_bytes, size_t align, const uint8_t*& out_p, size_t& out_len) -> bool {
         auto it = sec.find(tag4(t));
-        if (it == sec.end() || it->second.len < min_bytes) return false;
+        if (it == sec.end() || (uint64_t)it->second.len < min_bytes) return false;
         if (align > 1 && (it->second.off % align) != 0) return false;
         out_p = it->second.p;
         out_len = it->second.len;
@@ -594,10 +595,10 @@ bool KpDictionary::load_v2_buffer(const uint8_t* base, size_t size) {
     // Trie sections
     bfs_trie_ = (flags & kFlagBfsTrie) != 0;
     trie_has_non_az_ = (flags & kFlagTrieHasNonAz) != 0;
-    if (!get_sec("TCHS", ((size_t)n_nodes_ + 1) * 4, 4, p, sl)) return false;
+    if (!get_sec("TCHS", ((uint64_t)n_nodes_ + 1) * 4, 4, p, sl)) return false;
     all_child_start_ptr_ = (const uint32_t*)p;
     if (!bfs_trie_) {
-        if (!get_sec("TCHL", (size_t)all_child_start_ptr_[n_nodes_] * 4, 4, p, sl)) return false;
+        if (!get_sec("TCHL", (uint64_t)all_child_start_ptr_[n_nodes_] * 4, 4, p, sl)) return false;
         all_child_list_ptr_ = (const uint32_t*)p;
     } else {
         if (all_child_start_ptr_[n_nodes_] != n_nodes_) return false;
@@ -605,41 +606,41 @@ bool KpDictionary::load_v2_buffer(const uint8_t* base, size_t size) {
     }
     if (!get_sec("TNCH", n_nodes_, 1, p, sl)) return false;
     node_char_ptr_ = p;
-    if (!get_sec("TNTM", (size_t)n_nodes_ * 4, 4, p, sl)) return false;
+    if (!get_sec("TNTM", (uint64_t)n_nodes_ * 4, 4, p, sl)) return false;
     node_term_ptr_ = (const int32_t*)p;
     if (!get_sec("TNFQ", n_nodes_, 1, p, sl)) return false;
     node_freq_ptr_ = p;
-    if (!get_sec("TNDP", (size_t)n_nodes_ * 2, 2, p, sl)) return false;
+    if (!get_sec("TNDP", (uint64_t)n_nodes_ * 2, 2, p, sl)) return false;
     node_depth_ptr_ = (const uint16_t*)p;
 
     child_start_ptr_ = all_child_start_ptr_;
     child_list_ptr_ = all_child_list_ptr_;
 
     // Lowercase strings + logc + best_variant
-    if (!get_sec("LWOF", ((size_t)n_lower_ + 1) * 4, 4, p, sl)) return false;
+    if (!get_sec("LWOF", ((uint64_t)n_lower_ + 1) * 4, 4, p, sl)) return false;
     lower_off_ptr_ = (const uint32_t*)p;
     const uint32_t lower_pool_need = lower_off_ptr_[n_lower_];
     if (!get_sec("LWPL", lower_pool_need, 1, p, sl)) return false;
     lower_pool_ptr_ = (const char*)p;
     const size_t lower_pool_len = sl;
-    if (!get_sec("LOGC", (size_t)n_lower_ * 2, 2, p, sl)) return false;
+    if (!get_sec("LOGC", (uint64_t)n_lower_ * 2, 2, p, sl)) return false;
     lower_logc_q_ptr_ = (const uint16_t*)p;
-    if (!get_sec("BEST", (size_t)n_lower_ * 4, 4, p, sl)) return false;
+    if (!get_sec("BEST", (uint64_t)n_lower_ * 4, 4, p, sl)) return false;
     best_variant_ptr_ = (const uint32_t*)p;
 
     // Key paths + variants
-    if (!get_sec("KPOF", ((size_t)n_kps_ + 1) * 4, 4, p, sl)) return false;
+    if (!get_sec("KPOF", ((uint64_t)n_kps_ + 1) * 4, 4, p, sl)) return false;
     kp_off_ptr_ = (const uint32_t*)p;
     const uint32_t kp_pool_need = kp_off_ptr_[n_kps_];
     if (!get_sec("KPPL", kp_pool_need, 1, p, sl)) return false;
     kp_pool_ptr_ = (const char*)p;
     const size_t kp_pool_len = sl;
-    if (!get_sec("KPVS", ((size_t)n_kps_ + 1) * 4, 4, p, sl)) return false;
+    if (!get_sec("KPVS", ((uint64_t)n_kps_ + 1) * 4, 4, p, sl)) return false;
     kp_var_start_ptr_ = (const uint32_t*)p;
     const uint32_t kp_var_need = kp_var_start_ptr_[n_kps_];
-    if (!get_sec("KPVI", (size_t)kp_var_need * 4, 4, p, sl)) return false;
+    if (!get_sec("KPVI", (uint64_t)kp_var_need * 4, 4, p, sl)) return false;
     kp_var_ids_ptr_ = (const uint32_t*)p;
-    if (!get_sec("VARS", (size_t)n_variants_ * sizeof(FlatVariant), 4, p, sl)) return false;
+    if (!get_sec("VARS", (uint64_t)n_variants_ * sizeof(FlatVariant), 4, p, sl)) return false;
     variants_ptr_ = (const FlatVariant*)p;
     if (get_sec("VRPL", 0, 1, p, sl)) {
         var_surf_pool_ptr_ = (const char*)p;
@@ -647,31 +648,31 @@ bool KpDictionary::load_v2_buffer(const uint8_t* base, size_t size) {
     }
 
     // Bigrams
-    if (!get_sec("BGST", ((size_t)n_lower_ + 1) * 4, 4, p, sl)) return false;
+    if (!get_sec("BGST", ((uint64_t)n_lower_ + 1) * 4, 4, p, sl)) return false;
     big_start_ptr_ = (const uint32_t*)p;
     if (big_start_ptr_[n_lower_] != n_big_) return false;
     if (n_big_ > 0) {
-        if (!get_sec("BGWD", (size_t)n_big_ * 4, 4, p, sl)) return false;
+        if (!get_sec("BGWD", (uint64_t)n_big_ * 4, 4, p, sl)) return false;
         big_word_ptr_ = (const uint32_t*)p;
         if (!get_sec("BGLC", n_big_, 1, p, sl)) return false;
         big_logc_ptr_ = p;
     }
-    if (!get_sec("BGRM", (size_t)n_lower_ * 4, 4, p, sl)) return false;
+    if (!get_sec("BGRM", (uint64_t)n_lower_ * 4, 4, p, sl)) return false;
     big_rem_ptr_ = (const float*)p;
 
     // Trigrams (optional when n_tri_ctx_ == 0)
     if (n_tri_ctx_ > 0) {
-        if (!get_sec("TGCT", (size_t)n_tri_ctx_ * 8, 8, p, sl)) return false;
+        if (!get_sec("TGCT", (uint64_t)n_tri_ctx_ * 8, 8, p, sl)) return false;
         tri_ctx_raw_ptr_ = p;
         if (!get_sec("TGCL", n_tri_ctx_, 1, p, sl)) return false;
         tri_ctx_logc_ptr_ = p;
-        if (!get_sec("TGRM", (size_t)n_tri_ctx_ * 4, 4, p, sl)) return false;
+        if (!get_sec("TGRM", (uint64_t)n_tri_ctx_ * 4, 4, p, sl)) return false;
         tri_rem_ptr_ = (const float*)p;
-        if (!get_sec("TGST", ((size_t)n_tri_ctx_ + 1) * 4, 4, p, sl)) return false;
+        if (!get_sec("TGST", ((uint64_t)n_tri_ctx_ + 1) * 4, 4, p, sl)) return false;
         tri_start_ptr_ = (const uint32_t*)p;
         if (tri_start_ptr_[n_tri_ctx_] != n_tri_) return false;
         if (n_tri_ > 0) {
-            if (!get_sec("TGWD", (size_t)n_tri_ * 4, 4, p, sl)) return false;
+            if (!get_sec("TGWD", (uint64_t)n_tri_ * 4, 4, p, sl)) return false;
             tri_word_ptr_ = (const uint32_t*)p;
             if (!get_sec("TGLC", n_tri_, 1, p, sl)) return false;
             tri_logc_ptr_ = p;
@@ -684,7 +685,7 @@ bool KpDictionary::load_v2_buffer(const uint8_t* base, size_t size) {
     n_top_words_ = (uint32_t)(sl / 4);
     if (!get_sec("TPBS", 257 * 4, 4, p, sl)) return false;
     top_by_byte_start_ptr_ = (const uint32_t*)p;
-    if (!get_sec("TPBI", (size_t)top_by_byte_start_ptr_[256] * 4, 4, p, sl)) return false;
+    if (!get_sec("TPBI", (uint64_t)top_by_byte_start_ptr_[256] * 4, 4, p, sl)) return false;
     top_by_byte_ids_ptr_ = (const uint32_t*)p;
     if (!get_sec("BYRG", 257 * 4, 4, p, sl)) return false;
     byte_range_ptr_ = (const uint32_t*)p;
@@ -732,7 +733,6 @@ bool string_offsets_ok(const uint32_t* off, size_t n, const char* pool, size_t p
 bool KpDictionary::validate_v2(size_t lower_pool_len, size_t kp_pool_len) const {
     // node ids share the TrieId with the alias bits (key_of)
     if (n_nodes_ >= kAliasBase) return false;
-
     // Trie: children of every node are valid node ids, terminals are valid key-path ids.
     if (bfs_trie_) {
         if (!csr_ok(all_child_start_ptr_, n_nodes_, n_nodes_)) return false;
@@ -740,6 +740,20 @@ bool KpDictionary::validate_v2(size_t lower_pool_len, size_t kp_pool_len) const 
         if (!csr_ok(all_child_start_ptr_, n_nodes_, all_child_start_ptr_[n_nodes_])) return false;
         if (!ids_below(all_child_list_ptr_, all_child_start_ptr_[n_nodes_], n_nodes_)) return false;
     }
+    // The decoder walks the trie from the root: every child has a larger id than its parent (so
+    // there are no cycles) and is one level deeper. Without the "non a-z" flag, set_layout takes
+    // the unfiltered path, which needs every node below the root to be a letter a-z.
+    if (node_depth_ptr_[0] != 0) return false;
+    for (uint32_t n = 0; n < n_nodes_; ++n) {
+        if (n > 0 && !trie_has_non_az_ && (node_char_ptr_[n] < 'a' || node_char_ptr_[n] > 'z')) return false;
+        const uint32_t s = all_child_start_ptr_[n], e = all_child_start_ptr_[n + 1];
+        if (s > e) return false;
+        for (uint32_t i = s; i < e; ++i) {
+            const uint32_t c = all_child_list_ptr_ ? all_child_list_ptr_[i] : i;
+            if (c <= n || c >= n_nodes_ || node_depth_ptr_[c] != node_depth_ptr_[n] + 1) return false;
+        }
+    }
+
     for (uint32_t n = 0; n < n_nodes_; ++n) {
         const int32_t t = node_term_ptr_[n];
         if (t < -1 || (t >= 0 && (uint32_t)t >= n_kps_)) return false;
