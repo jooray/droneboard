@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -16,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.support.SupportCheckout
 import helium314.keyboard.settings.SupportAskStrip
 import helium314.keyboard.latin.R
@@ -32,6 +26,8 @@ import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.latin.utils.previewDark
+import helium314.keyboard.settings.preferences.Preference
+import helium314.keyboard.settings.preferences.settingsCard
 import java.util.Locale
 import java.util.TreeSet
 
@@ -73,33 +69,21 @@ fun PersonalDictionariesScreen(
             }
             if (item is FileAction) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { item.onClick() }
-                        .heightIn(min = 56.dp)
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    modifier = Modifier.settingsCard { item.onClick() },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(item.label, style = MaterialTheme.typography.bodyLarge,
+                    Text(item.label, style = MaterialTheme.typography.titleMedium,
                         color = if (item.destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                 }
                 return@SearchScreen
             }
             val it = item as Locale?
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        SettingsDestination.navigateTo(SettingsDestination.PersonalDictionary + (it?.toLanguageTag() ?: ""))
-                    }
-                    .heightIn(min = 56.dp)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(it.getLocaleDisplayNameForUserDictSettings(ctx), style = MaterialTheme.typography.bodyLarge)
-                NextScreenIcon()
-            }
+            Preference(
+                name = it.getLocaleDisplayNameForUserDictSettings(ctx),
+                onClick = {
+                    SettingsDestination.navigateTo(SettingsDestination.PersonalDictionary + (it?.toLanguageTag() ?: ""))
+                }
+            ) { NextScreenIcon() }
         }
     )
 }

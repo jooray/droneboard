@@ -3,15 +3,7 @@ package helium314.keyboard.settings.screens
 
 import android.content.Context
 import android.content.Intent
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,14 +11,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.Links
@@ -46,6 +35,7 @@ import helium314.keyboard.settings.dialogs.ConfirmationDialog
 import helium314.keyboard.settings.dialogs.DictionaryDialog
 import helium314.keyboard.settings.dictionaryFilePicker
 import helium314.keyboard.settings.initPreview
+import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.latin.utils.previewDark
 import java.io.File
 import java.util.Locale
@@ -55,10 +45,9 @@ fun DictionaryScreen(
     onClickBack: () -> Unit,
 ) {
     val ctx = LocalContext.current
-    val enabledLanguages = SubtypeSettings.getEnabledSubtypes(true).map { it.locale().language }
-    val cachedDictFolders = DictionaryInfoUtils.getCacheDirectories(ctx).map { it.name }
-    val comparer = compareBy<Locale>({ it.language !in enabledLanguages }, { it.toLanguageTag() !in cachedDictFolders }, { it.displayName })
-    val dictionaryLocales = listOf<Locale?>(null) + getDictionaryLocales(ctx).sortedWith(comparer)
+    // read again on every composition (not remembered): adding or deleting a dictionary closes a dialog,
+    // which recomposes this screen, and the list must show the change
+    val dictionaryLocales = listOf<Locale?>(null) + dictionaryScreenLocales(ctx)
     var selectedLocale: Locale? by remember { mutableStateOf(null) }
     var showAddDictDialog by remember { mutableStateOf(false) }
     val dictPicker = dictionaryFilePicker(selectedLocale)
@@ -75,39 +64,16 @@ fun DictionaryScreen(
         },
         itemContent = { locale ->
             if (locale == null) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier
-                        .clickable { showAddDictDialog = true }
-                        .heightIn(min = 56.dp)
-                        .padding(vertical = 8.dp, horizontal = 16.dp)
-                        .fillMaxWidth()
-                ) {
-                    Text(
-                        stringResource(R.string.add_new_dictionary_title),
-                    )
-                    Icon(painterResource(R.drawable.ic_plus), contentDescription = null)
-                }
+                Preference(
+                    name = stringResource(R.string.add_new_dictionary_title),
+                    onClick = { showAddDictDialog = true }
+                ) { Icon(painterResource(R.drawable.ic_plus), contentDescription = null) }
             } else {
-                Column(
-                    Modifier
-                        .clickable { selectedLocale = locale }
-                        .heightIn(min = 56.dp)
-                        .padding(vertical = 8.dp, horizontal = 16.dp)
-                        .fillMaxWidth()
-                ) {
-                    val (dicts, hasInternal) = getUserAndInternalDictionaries(ctx, locale)
-                    val types = dicts.mapTo(mutableListOf()) { it.name.substringBefore("_${DictionaryInfoUtils.USER_DICTIONARY_SUFFIX}") }
-                    if (hasInternal && !types.contains(Dictionary.TYPE_MAIN))
-                        types.add(0, stringResource(R.string.internal_dictionary_summary))
-                    Text(locale.localizedDisplayName(LocalResources.current))
-                    Text(
-                        types.joinToString(", "),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Preference(
+                    name = locale.localizedDisplayName(LocalResources.current),
+                    description = dictionaryTypesSummary(ctx, locale, stringResource(R.string.internal_dictionary_summary)),
+                    onClick = { selectedLocale = locale }
+                )
             }
         }
     )
@@ -133,6 +99,23 @@ fun DictionaryScreen(
             locale = selectedLocale!!
         )
     }
+}
+
+/** dictionary locales in screen order: enabled languages first, then those with dictionaries added by the user, then by name */
+fun dictionaryScreenLocales(context: Context): List<Locale> {
+    val enabledLanguages = SubtypeSettings.getEnabledSubtypes(true).mapTo(HashSet()) { it.locale().language }
+    val cachedDictFolders = DictionaryInfoUtils.getCacheDirectories(context).mapTo(HashSet()) { it.name }
+    val comparer = compareBy<Locale>({ it.language !in enabledLanguages }, { it.toLanguageTag() !in cachedDictFolders }, { it.displayName })
+    return getDictionaryLocales(context).sortedWith(comparer)
+}
+
+/** the dictionary types of [locale] as shown under its name, e.g. "Built-in, emoji"; read from the files on each call */
+fun dictionaryTypesSummary(context: Context, locale: Locale, internalLabel: String): String {
+    val (dicts, hasInternal) = getUserAndInternalDictionaries(context, locale)
+    val types = dicts.mapTo(mutableListOf()) { it.name.substringBefore("_${DictionaryInfoUtils.USER_DICTIONARY_SUFFIX}") }
+    if (hasInternal && !types.contains(Dictionary.TYPE_MAIN))
+        types.add(0, internalLabel)
+    return types.joinToString(", ")
 }
 
 /** @return list of user dictionary files and whether an internal dictionary exists */

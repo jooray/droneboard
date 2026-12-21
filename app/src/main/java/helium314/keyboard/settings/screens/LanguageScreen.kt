@@ -4,12 +4,10 @@ package helium314.keyboard.settings.screens
 import android.content.Context
 import android.os.Build
 import android.view.inputmethod.InputMethodSubtype
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -65,6 +63,8 @@ import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCategory
+import helium314.keyboard.settings.preferences.SettingsCard
+import helium314.keyboard.settings.preferences.settingsCard
 import java.util.Locale
 
 @Composable
@@ -128,7 +128,7 @@ fun LanguageScreen(
                                 TextButton(
                                     onClick = { showAllOther = !showAllOther },
                                     modifier = Modifier
-                                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                                        .padding(horizontal = SettingsCard.horizontalMargin, vertical = 4.dp)
                                         .heightIn(min = 48.dp)
                                 ) {
                                     val remaining = otherSubtypes.size - enabledOther.size
@@ -162,17 +162,13 @@ private fun SubtypeRow(subtype: InputMethodSubtype, isEnabled: Boolean) {
     val ctx = LocalContext.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
-                SettingsDestination.navigateTo(SettingsDestination.Subtype + subtype.toSettingsSubtype().toPref())
-            }
-            .heightIn(min = 56.dp)
-            .padding(vertical = 8.dp, horizontal = 16.dp)
+        modifier = Modifier.settingsCard {
+            SettingsDestination.navigateTo(SettingsDestination.Subtype + subtype.toSettingsSubtype().toPref())
+        }
     ) {
         var showNoDictDialog by remember { mutableStateOf(false) }
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(subtype.displayName(), style = MaterialTheme.typography.bodyLarge)
+            Text(subtype.displayName(), style = MaterialTheme.typography.titleMedium)
             val description = if (SubtypeSettings.isAdditionalSubtype(subtype)) {
                 val secondaryLocales = subtype.getExtraValueOf(ExtraValue.SECONDARY_LOCALES)?.split(Separators.KV)
                     ?.joinToString(", ") { it.constructLocale().localizedDisplayName(ctx.resources) }
