@@ -133,3 +133,32 @@ Hairline rules and square edges for structure. Rounded corners only on device-li
 - Don't add cards, icon tiles, gradient text or glass.
 - Don't add kickers/eyebrows above headings; the sleeve-side labels mark lists, not headings.
 - Don't claim languages or features that are not released; “coming” lives on side B.
+
+## App settings
+
+Everything above is the website. The app's settings screens (Jetpack Compose, Material 3) follow their own rules, written down here so new screens match. The website's "no cards, no icon tiles" does not apply to them. The look was proposed by hermeticvm in #13; the numbers live in `SettingsCard` (`app/src/main/java/helium314/keyboard/settings/preferences/Preference.kt`).
+
+### Colours
+- Material You on Android 12 and newer (dynamic colours from the wallpaper); before that the brand scheme in `Theme.kt` (slate primary, fog in dark, red secondary).
+- Page: `surface`. Card: `surfaceContainerLow`. Icon tile: `secondaryContainer` with the icon in `onSecondaryContainer`. Section label and its bar: `primary`. Descriptions and trailing values: `onSurfaceVariant`.
+- The brand header is the only fixed-colour object: slate `#2E3A44` to Night Water `#20282F`, white text, the red `#B23A2E` swipe line. Do not add red elsewhere in settings, except `error` for destructive actions.
+
+### Rows are cards
+- One row, one card: rounded 20 dp, 12 dp from the screen edges, 4 dp between cards, at least 60 dp tall, 14 dp inside left and right and 10 dp top and bottom. The ripple is clipped to the card.
+- Any list row that is not a `Preference` uses `Modifier.settingsCard(onClick)`, so Languages, Dictionaries and new lists look the same as the preference rows. Long data lists with an index (the personal dictionary's words) stay flat rows.
+- Title `titleMedium` (semi-bold), description `bodyMedium` 2 dp below. A trailing control (switch, chevron, value) sits at the end, vertically centred.
+- No shadows, borders or gradients on rows: scrolling a long list must stay as cheap as before.
+
+### Icons
+- Material Symbols Rounded, 24 dp, from Google's material-design-icons repository (Apache-2.0), with the SPDX header naming the symbol. Brand logos (GitHub) stay logos.
+- On a card the icon sits in a 40 dp tile rounded 12 dp (`SettingsIconTile`). Rows without an icon have no empty tile.
+
+### Headers and top bar
+- A section starts with a 4 x 16 dp bar and the label in `titleSmall`, both `primary`; no divider lines.
+- The top bar is on the page background: a round tonal back button, the screen title in `headlineSmall` bold (at most two lines), a round tonal search button. The search field is a filled field with the card's 20 dp corners and no underline.
+
+### Density
+- The main screen must show every entry down to "About & support" on a Pixel 9 sized phone (about 410 x 920 dp) without the support ask. Other screens may scroll. When adding spacing, take it from the gaps before growing the cards.
+
+### Dialogs
+- Dialogs keep the Material 3 defaults (28 dp corners, `surfaceContainerHigh`); their list rows are not cards.
