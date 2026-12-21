@@ -79,6 +79,7 @@ public class SettingsValues {
     public final boolean mShowsHints;
     public final boolean mShowsPopupHints;
     public final boolean mShowsSymbolHints;
+    public final boolean mKeyBottomEdge;
     public final boolean mFlickSymbols;
     public final int mFlickSensitivity;
     public final boolean mShowTldPopupKeys;
@@ -237,6 +238,7 @@ public class SettingsValues {
         mShowsHints = prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS);
         mShowsPopupHints = prefs.getBoolean(Settings.PREF_SHOW_POPUP_HINTS, Defaults.PREF_SHOW_POPUP_HINTS);
         mShowsSymbolHints = prefs.getBoolean(Settings.PREF_SHOW_SYMBOL_HINTS, Defaults.PREF_SHOW_SYMBOL_HINTS);
+        mKeyBottomEdge = prefs.getBoolean(Settings.PREF_KEY_BOTTOM_EDGE, Defaults.PREF_KEY_BOTTOM_EDGE);
         mFlickSymbols = prefs.getBoolean(Settings.PREF_FLICK_SYMBOLS, Defaults.PREF_FLICK_SYMBOLS);
         mFlickSensitivity = prefs.getInt(Settings.PREF_FLICK_SENSITIVITY, Defaults.PREF_FLICK_SENSITIVITY);
         mShowTldPopupKeys = prefs.getBoolean(Settings.PREF_SHOW_TLD_POPUP_KEYS, Defaults.PREF_SHOW_TLD_POPUP_KEYS);

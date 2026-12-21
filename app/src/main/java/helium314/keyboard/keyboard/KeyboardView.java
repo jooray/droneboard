@@ -138,6 +138,13 @@ public class KeyboardView extends View {
             mActionKeyBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.ACTION_KEY_POPUP_KEYS_BACKGROUND);
         else
             mActionKeyBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.ACTION_KEY_BACKGROUND);
+        if (!Settings.getValues().mKeyBottomEdge) {
+            // Droneboard: the key faces stay where they are, only the 1dp line under them goes
+            KeyBottomEdge.hide(mKeyBackground);
+            KeyBottomEdge.hide(mFunctionalKeyBackground);
+            KeyBottomEdge.hide(mSpacebarBackground);
+            KeyBottomEdge.hide(mActionKeyBackground);
+        }
 
         mSpacebarIconWidthRatio = keyboardViewAttr.getFloat(
                 R.styleable.KeyboardView_spacebarIconWidthRatio, 1.0f);

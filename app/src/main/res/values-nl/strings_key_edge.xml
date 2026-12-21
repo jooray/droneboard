@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <!-- Switch: the thin darker line under each key when key borders are on -->
+    <string name="key_bottom_edge">Onderrand van toetsen</string>
+    <string name="key_bottom_edge_summary">De dunne lijn onder elke toets. Uitzetten laat de toetsen zoals ze zijn.</string>
+</resources>
