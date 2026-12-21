@@ -1,0 +1,3 @@
+- The clipboard suggestion now shows the whole copied text as the first chip. A link, e-mail address or code taken out of it comes after, so tapping the first chip pastes everything you copied.
+- Autofill suggestions, for example from 1Password, use the whole width of the strip again. The close button next to them no longer takes half of it. Thanks to Ľubor Jurena for the fix.
+- Dictionary files are checked more thoroughly when you import them and every time they load, and a damaged file is refused instead of read. Thanks to ether-btc for the report.
