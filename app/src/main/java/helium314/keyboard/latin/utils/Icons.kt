@@ -3,6 +3,7 @@ package helium314.keyboard.latin.utils
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -64,9 +65,10 @@ fun ExpandButton(enabled: Boolean = true, onClick: () -> Unit) {
     }
 }
 
+/** round tonal button, like the search button of the settings top bar */
 @Composable
 fun BackButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
+    FilledTonalIconButton(onClick = onClick) {
         Icon(
             painterResource(R.drawable.ic_arrow_back),
             stringResource(R.string.spoken_description_action_previous)

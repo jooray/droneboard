@@ -48,6 +48,7 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.support.SupportAsk
 import helium314.keyboard.latin.support.SupportCheckout
 import helium314.keyboard.settings.preferences.Preference
+import helium314.keyboard.settings.preferences.SettingsCard
 
 /**
  * Droneboard: the support ask (support-widget/spec/ask.md, the plain variant with the app's own Material
@@ -89,12 +90,12 @@ fun SupportAskStrip(ref: String, modifier: Modifier = Modifier) {
 @Composable
 private fun SupportAskPlate(onSupport: () -> Unit, onLater: () -> Unit, onNever: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.medium
+    val shape = SettingsCard.shape // the same card as the settings rows around it
     val label = stringResource(R.string.support_ask_yes)
     Column(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = SettingsCard.horizontalMargin, vertical = 6.dp)
             .background(colors.surfaceContainer, shape)
             .border(1.dp, colors.outlineVariant, shape)
             .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 4.dp)

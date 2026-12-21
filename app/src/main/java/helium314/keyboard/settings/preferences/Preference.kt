@@ -2,15 +2,18 @@
 package helium314.keyboard.settings.preferences
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
@@ -22,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
@@ -34,19 +38,79 @@ import helium314.keyboard.latin.utils.previewDark
 
 // partially taken from StreetComplete / SCEE
 
+/**
+ * The settings look (DESIGN.md, "App settings"): every row is its own rounded card on the page
+ * background, an icon sits in a tonal tile, a section starts with a short accent bar.
+ * Look proposed by hermeticvm in #13.
+ */
+object SettingsCard {
+    val shape = RoundedCornerShape(20.dp)
+    val iconShape = RoundedCornerShape(12.dp)
+    val markerShape = RoundedCornerShape(2.dp)
+    val horizontalMargin = 12.dp
+    val gap = 4.dp // between two cards
+    val minHeight = 60.dp
+    val horizontalPadding = 14.dp
+    val verticalPadding = 10.dp
+    val iconTileSize = 40.dp
+    const val ICON_SIZE_DP = 24
+}
+
+/**
+ * One settings card: margin, rounded background, ripple clipped to the shape when clickable, padding.
+ * Use it for list rows that are not a [Preference] so every screen has the same cards.
+ */
+@Composable
+fun Modifier.settingsCard(onClick: (() -> Unit)?): Modifier {
+    val color = MaterialTheme.colorScheme.surfaceContainerLow
+    return this
+        .fillMaxWidth()
+        .padding(horizontal = SettingsCard.horizontalMargin, vertical = SettingsCard.gap / 2)
+        .then(
+            if (onClick != null) Modifier.clip(SettingsCard.shape).background(color).clickable { onClick() }
+            else Modifier.background(color, SettingsCard.shape)
+        )
+        .heightIn(min = SettingsCard.minHeight)
+        .padding(horizontal = SettingsCard.horizontalPadding, vertical = SettingsCard.verticalPadding)
+}
+
 @Composable
 fun PreferenceCategory(
     title: String,
     modifier: Modifier = Modifier,
 ) {
-    Column {
-        HorizontalDivider()
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = SettingsCard.horizontalMargin + 8.dp, end = 16.dp, top = 16.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(
+            Modifier
+                .size(width = 4.dp, height = 16.dp)
+                .background(MaterialTheme.colorScheme.primary, SettingsCard.markerShape)
+        )
         Text(
             text = title,
-            modifier = modifier.padding(top = 12.dp, start = 16.dp, end = 8.dp, bottom = 8.dp),
-            color = MaterialTheme.colorScheme.secondary,
+            color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.titleSmall
         )
+    }
+}
+
+/** the icon of a settings card, in its tonal tile */
+@Composable
+fun SettingsIconTile(@DrawableRes icon: Int) {
+    Box(
+        Modifier
+            .size(SettingsCard.iconTileSize)
+            .background(MaterialTheme.colorScheme.secondaryContainer, SettingsCard.iconShape),
+        contentAlignment = Alignment.Center
+    ) {
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSecondaryContainer) {
+            IconOrImage(icon, null, SettingsCard.ICON_SIZE_DP)
+        }
     }
 }
 
@@ -60,18 +124,14 @@ fun Preference(
     value: @Composable (RowScope.() -> Unit)? = null,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .heightIn(min = 56.dp)
-            .padding(vertical = 10.dp, horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier.settingsCard(onClick),
+        horizontalArrangement = Arrangement.spacedBy(SettingsCard.horizontalPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null)
-            IconOrImage(icon, null, 32)
+            SettingsIconTile(icon)
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = name, style = MaterialTheme.typography.bodyLarge)
+            Text(text = name, style = MaterialTheme.typography.titleMedium)
             if (description != null) {
                 CompositionLocalProvider(
                     LocalTextStyle provides MaterialTheme.typography.bodyMedium,

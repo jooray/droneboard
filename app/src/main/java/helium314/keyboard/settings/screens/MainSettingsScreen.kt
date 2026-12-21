@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -52,6 +56,7 @@ import helium314.keyboard.settings.SupportAskStrip
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.PersonalDictionaryBackup
 import helium314.keyboard.settings.preferences.Preference
+import helium314.keyboard.settings.preferences.SettingsCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -81,7 +86,7 @@ fun MainSettingsScreen(
         val enabledSubtypes = SubtypeSettings.getEnabledSubtypes(true)
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) { innerPadding ->
             Column(
-                Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))
+                Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding)).padding(bottom = 12.dp)
             ) {
                 BrandHeader()
                 SupportAskStrip(SupportCheckout.REF_SETTINGS_HOME)
@@ -152,45 +157,69 @@ fun personalDictionarySummary(): String {
         else stringResource(R.string.personal_dictionary_main_summary)
 }
 
-/** Droneboard brand: the icon on its slate tile, with a red swipe line under the name */
+/**
+ * Droneboard brand: the icon on a light tile over a slate card with a soft diagonal shade, a red swipe line
+ * under the name and the version in a pill. Drawn once per screen, so its gradient costs nothing while scrolling.
+ */
 @Composable
 private fun BrandHeader() {
     val slate = Color(0xFF2E3A44)
+    val slateDeep = Color(0xFF20282F) // the website's "Night Water"
     val red = Color(0xFFB23A2E)
-    Row(
+    val shape = RoundedCornerShape(28.dp)
+    Box(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(slate)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = SettingsCard.horizontalMargin, vertical = 6.dp)
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(slate, slateDeep)))
+            .drawBehind { // a large faint circle in the corner; drawn, so it does not make the card taller
+                val radius = 70.dp.toPx()
+                drawCircle(
+                    Color.White.copy(alpha = 0.06f), radius,
+                    Offset(size.width - radius + 32.dp.toPx(), radius - 40.dp.toPx())
+                )
+            }
     ) {
-        Image(
-            painter = painterResource(R.mipmap.ic_launcher_foreground),
-            contentDescription = null,
-            modifier = Modifier.size(56.dp)
-        )
-        Spacer(Modifier.width(12.dp))
-        Column {
-            Text(
-                stringResource(R.string.english_ime_name),
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White
-            )
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Box(
                 Modifier
-                    .padding(top = 4.dp)
-                    .size(width = 40.dp, height = 4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(red)
-            )
-            Text(
-                stringResource(R.string.brand_version_offline, BuildConfig.VERSION_NAME),
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.78f),
-                modifier = Modifier.padding(top = 6.dp)
-            )
+                    .size(56.dp)
+                    .background(Color.White.copy(alpha = 0.10f), RoundedCornerShape(18.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(R.mipmap.ic_launcher_foreground),
+                    contentDescription = null,
+                    modifier = Modifier.size(48.dp)
+                )
+            }
+            Spacer(Modifier.width(14.dp))
+            Column {
+                Text(
+                    stringResource(R.string.english_ime_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color.White
+                )
+                Box(
+                    Modifier
+                        .padding(top = 4.dp)
+                        .size(width = 40.dp, height = 4.dp)
+                        .background(red, RoundedCornerShape(2.dp))
+                )
+                Text(
+                    stringResource(R.string.brand_version_offline, BuildConfig.VERSION_NAME),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White.copy(alpha = 0.84f),
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .background(Color.White.copy(alpha = 0.12f), CircleShape)
+                        .padding(horizontal = 10.dp, vertical = 3.dp)
+                )
+            }
         }
     }
 }

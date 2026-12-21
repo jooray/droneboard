@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import helium314.keyboard.latin.R
 
 @Composable
 fun Theme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
@@ -34,9 +33,10 @@ fun Theme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit
     }
     MaterialTheme(
         colorScheme = colorScheme,
+        // settings look (DESIGN.md, "App settings"): semi-bold row titles
         typography = Typography(
             titleLarge = material3.titleLarge.copy(fontWeight = FontWeight.Bold),
-            titleMedium = material3.titleMedium.copy(fontWeight = FontWeight.Bold),
+            titleMedium = material3.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             titleSmall = material3.titleSmall.copy(fontWeight = FontWeight.Bold)
         ),
         //shapes = Shapes(),

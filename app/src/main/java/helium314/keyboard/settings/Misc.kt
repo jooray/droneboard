@@ -77,12 +77,14 @@ fun ActionRow(
 @Composable
 fun IconOrImage(@DrawableRes resId: Int, name: String?, sizeDp: Int) {
     val ctx = LocalContext.current
-    val drawable = ContextCompat.getDrawable(ctx, resId)
-    if (drawable is VectorDrawable)
+    // inflating the drawable only to learn its type is not free; a resource id does not change its type
+    val isVector = remember(resId) { ContextCompat.getDrawable(ctx, resId) is VectorDrawable }
+    if (isVector)
         Icon(painterResource(resId), name, Modifier.size(sizeDp.dp))
     else {
         val px = sizeDp.dpToPx(LocalResources.current)
-        Image(drawable!!.toBitmap(px, px).asImageBitmap(), name)
+        val bitmap = remember(resId, px) { ContextCompat.getDrawable(ctx, resId)!!.toBitmap(px, px).asImageBitmap() }
+        Image(bitmap, name)
     }
 }
 
