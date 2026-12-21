@@ -139,13 +139,16 @@ Hairline rules and square edges for structure. Rounded corners only on device-li
 Everything above is the website. The app's settings screens (Jetpack Compose, Material 3) follow their own rules, written down here so new screens match. The website's "no cards, no icon tiles" does not apply to them. The look was proposed by hermeticvm in #13; the numbers live in `SettingsCard` (`app/src/main/java/helium314/keyboard/settings/preferences/Preference.kt`).
 
 ### Colours
-- Material You on Android 12 and newer (dynamic colours from the wallpaper); before that the brand scheme in `Theme.kt` (slate primary, fog in dark, red secondary).
-- Page: `surface`. Card: `surfaceContainerLow`. Icon tile: `secondaryContainer` with the icon in `onSecondaryContainer`. Section label and its bar: `primary`. Descriptions and trailing values: `onSurfaceVariant`.
+- Material You on Android 12 and newer (dynamic colours from the wallpaper); before that the brand scheme, `BrandColors` in `Theme.kt` (slate primary, fog in dark, red secondary). The brand scheme sets every surface role the settings use (page, cards, search field, dialogs, menus, switch tracks, outlines, secondary text), so nothing falls back to Material's baseline purple. Light: page `#F8FAFB`, card `#E9EDF0`; dark: page `#121619`, card `#1F2529`. A card is a subtle but visible step from the page (contrast 1.12 in light and 1.17 in dark, against 1.05 and 1.09 in Material's baseline); `BrandColorsTest` keeps it between 1.08 and 1.3, checks that the icon tile (light `#D3DCE1`) shows on a card and that text stays readable.
+- Page: `surface`. Card: `surfaceContainerLow`. Search field and dialogs: `surfaceContainerHigh`. Icon tile: `secondaryContainer` with the icon in `onSecondaryContainer`. Section label and its bar: `primary`. Descriptions and trailing values: `onSurfaceVariant`.
 - The brand header is the only fixed-colour object: slate `#2E3A44` to Night Water `#20282F`, white text, the red `#B23A2E` swipe line. Do not add red elsewhere in settings, except `error` for destructive actions.
 
 ### Rows are cards
 - One row, one card: rounded 20 dp, 12 dp from the screen edges, 4 dp between cards, at least 60 dp tall, 14 dp inside left and right and 10 dp top and bottom. The ripple is clipped to the card.
-- Any list row that is not a `Preference` uses `Modifier.settingsCard(onClick)`, so Languages, Dictionaries and new lists look the same as the preference rows. Long data lists with an index (the personal dictionary's words) stay flat rows.
+- Any list row that is not a `Preference` uses `Modifier.settingsCard(onClick)`, so Languages, Dictionaries, the personal dictionary's words, the recorded swipes and new lists look the same as the preference rows. A setting that picks from a menu (the layouts of a language) is a `DropDownCard`: title on top, the current choice below it like a description, the menu opens from the card.
+- The personal dictionary's word list is cards too, with its letter index beside them at the end edge: the index stays outside the cards, so it does not cover them and the rows keep their whole tap target. The word is the card title (`titleMedium`), shortcut and weight the description.
+- A block of text or controls that is not a row (the summary of the recorded swipes, the options and the export note of the swipe recorder) is one card with `settingsCard(null)`. The swipe recorder's prompt and its text field stay on the page: they are the work area, not a setting.
+- An action of a screen (Import, Export, Delete all) is a card with only its label in `titleMedium`, `primary`, or `error` for a destructive one.
 - Title `titleMedium` (semi-bold), description `bodyMedium` 2 dp below. A trailing control (switch, chevron, value) sits at the end, vertically centred.
 - No shadows, borders or gradients on rows: scrolling a long list must stay as cheap as before.
 
@@ -154,11 +157,14 @@ Everything above is the website. The app's settings screens (Jetpack Compose, Ma
 - On a card the icon sits in a 40 dp tile rounded 12 dp (`SettingsIconTile`). Rows without an icon have no empty tile.
 
 ### Headers and top bar
-- A section starts with a 4 x 16 dp bar and the label in `titleSmall`, both `primary`; no divider lines.
-- The top bar is on the page background: a round tonal back button, the screen title in `headlineSmall` bold (at most two lines), a round tonal search button. The search field is a filled field with the card's 20 dp corners and no underline.
+- A section starts with a 4 x 16 dp bar and the label in `titleSmall`, both `primary`; no divider lines, anywhere in settings (also not between the tips in a dialog: space separates them).
+- The top bar is on the page background: a round tonal back button, the screen title in `headlineSmall` bold, a round tonal search button. Every button in the top bar is round and tonal (`FilledTonalIconButton`): the overflow menu too, and the delete button of a language, whose bin is in `error`.
+- The title is at most two lines and ends with an ellipsis, on every screen: `SearchScreen` takes the title as text (with an optional one-line subtitle, such as the language of a list) and draws it with `SettingsScreenTitle`. Only a title that is not text (the name field of the colours screen) uses the `titleContent` overload.
+- The search field is a filled field with the card's 20 dp corners and no underline.
 
 ### Density
 - The main screen must show every entry down to "About & support" on a Pixel 9 sized phone (about 410 x 920 dp) without the support ask. Other screens may scroll. When adding spacing, take it from the gaps before growing the cards.
 
 ### Dialogs
-- Dialogs keep the Material 3 defaults (28 dp corners, `surfaceContainerHigh`); their list rows are not cards.
+- Dialogs stay close to stock Material 3 on purpose: a dialog is a different layer from the page, and cards inside it would repeat the page. `ThreeButtonAlertDialog` (which every settings dialog uses) has Material's dialog container: 28 dp corners (20 dp, the card corner, for the layout editor with its reduced padding) on `surfaceContainerHigh`. Title in `titleMedium` (semi-bold, like a card title), text buttons at the end, `error` on a destructive confirm button.
+- Their list rows (radio buttons, check boxes, reorderable keys) are not cards and have no divider lines.
