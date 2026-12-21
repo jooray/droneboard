@@ -93,6 +93,14 @@ private fun editActionPopupKey(label: String): String? {
     return "!icon/${toolbarKeyStrings[toolbarKey]}|!code/${getCodeForToolbarKey(toolbarKey)}"
 }
 
+/**
+ * The sources of the hint drawn on a key, in order: those of [hintOrder] whose popup key type is enabled in
+ * [popupOrder]. With [symbolHints] off (Droneboard setting) only the number stays, so the top row keeps its
+ * digits and the other letters show no corner label; the popup keys themselves do not change.
+ */
+fun hintSources(hintOrder: List<String>, popupOrder: List<String>, symbolHints: Boolean): List<String> =
+    hintOrder.filter { it in popupOrder && (symbolHints || it == POPUP_KEYS_NUMBER) }
+
 fun getHintLabel(popupSet: PopupSet<*>?, params: KeyboardParams, label: String): String? {
     val hintLabel = getHintText(popupSet, params, label) ?: return null
     if (hintLabel in toolbarKeyStrings.values || hintLabel.isEmpty())

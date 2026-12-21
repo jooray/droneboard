@@ -23,6 +23,7 @@ import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.hintSources
 import helium314.keyboard.latin.utils.sumOf
 import org.xmlpull.v1.XmlPullParser
 
@@ -74,7 +75,7 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
         mParams.mPopupKeyOrder.addAll(sv.mPopupKeyOrder)
         mParams.mPopupEditActions = sv.mPopupEditActions
         // add label source only if popup key type enabled
-        sv.mPopupKeyHintOrder.forEach { if (it in sv.mPopupKeyOrder) mParams.mPopupKeyHintOrder.add(it) }
+        mParams.mPopupKeyHintOrder.addAll(hintSources(sv.mPopupKeyHintOrder, sv.mPopupKeyOrder, sv.mShowsSymbolHints))
     }
 
     // todo: remnant of old parser, replace it if reasonably simple

@@ -78,6 +78,7 @@ public class SettingsValues {
     public final boolean mShowNumberRowHints;
     public final boolean mShowsHints;
     public final boolean mShowsPopupHints;
+    public final boolean mShowsSymbolHints;
     public final boolean mShowTldPopupKeys;
     public final boolean mPopupEditActions;
     public final int mEnterKeyDelay;
@@ -233,6 +234,7 @@ public class SettingsValues {
         mShowNumberRowHints = prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW_HINTS, Defaults.PREF_SHOW_NUMBER_ROW_HINTS);
         mShowsHints = prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS);
         mShowsPopupHints = prefs.getBoolean(Settings.PREF_SHOW_POPUP_HINTS, Defaults.PREF_SHOW_POPUP_HINTS);
+        mShowsSymbolHints = prefs.getBoolean(Settings.PREF_SHOW_SYMBOL_HINTS, Defaults.PREF_SHOW_SYMBOL_HINTS);
         mShowTldPopupKeys = prefs.getBoolean(Settings.PREF_SHOW_TLD_POPUP_KEYS, Defaults.PREF_SHOW_TLD_POPUP_KEYS);
         mPopupEditActions = prefs.getBoolean(Settings.PREF_POPUP_EDIT_ACTIONS, Defaults.PREF_POPUP_EDIT_ACTIONS);
         mEnterKeyDelay = prefs.getInt(Settings.PREF_ENTER_KEY_DELAY, Defaults.PREF_ENTER_KEY_DELAY);
