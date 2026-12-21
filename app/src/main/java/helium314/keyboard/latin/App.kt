@@ -37,6 +37,11 @@ class App : Application() {
         DirectBoot.init(this) // Droneboard: minimal keyboard before the first unlock
 
         // no exception handler: continuing with half of the settings uninitialized would only fail later and unclearly
+        // Droneboard: Settings first and not in parallel: SubtypeSettings.init reads Defaults, which asks
+        // Settings.isTablet, and a Settings without its context crashed the process on about 2 in 10 starts.
+        // It only keeps the context and registers a listener, so it costs nothing here.
+        Settings.init(ctx)
+
         val scope = CoroutineScope(Dispatchers.Default)
         // other inits can be in parallel, except what depends on SubtypeSettings
         val jobs = listOf(
@@ -54,7 +59,6 @@ class App : Application() {
                 }
             },
             scope.launch { FoldableUtils.init(ctx) },
-            scope.launch { Settings.init(ctx) },
             // upgrade toolbar on every debug apk start because we may work on adding a new toolbar key
             scope.launch { if (BuildConfig.DEBUG) upgradeToolbarPrefs(prefs()) },
             scope.launch { transferOldPinnedClips(ctx) }, // todo: remove in a few months, maybe end 2026
