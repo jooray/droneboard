@@ -47,10 +47,12 @@ import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.previewDark
 import helium314.keyboard.latin.voice.DictationController
 import helium314.keyboard.latin.voice.OsttTranscriber
+import helium314.keyboard.latin.voice.RecognizerChoice
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.initPreview
+import helium314.keyboard.settings.preferences.ListPreference
 import helium314.keyboard.settings.preferences.SwitchPreference
 
 enum class OsttStatus {
@@ -120,6 +122,7 @@ fun VoiceDictationScreen(
         osttStatus = checkOsttStatus(ctx)
     }
     val prefKeys = listOf(
+        Settings.PREF_DICTATION_RECOGNIZER,
         Settings.PREF_DICTATION_USE_BLUETOOTH_MIC,
         Settings.PREF_DICTATION_BACKSPACE_UNDO,
         Settings.PREF_DICTATION_SEND_PERSONAL_WORDS,
@@ -244,6 +247,16 @@ fun OsttStatusCard(
 }
 
 fun createVoiceDictationSettings(context: Context) = listOf(
+    Setting(
+        context, Settings.PREF_DICTATION_RECOGNIZER,
+        R.string.dictation_recognizer, R.string.dictation_recognizer_summary
+    ) { setting ->
+        val ctx = LocalContext.current
+        // looked up each time the screen is shown: apps come and go
+        val items = listOf(stringResource(R.string.dictation_recognizer_default) to Defaults.PREF_DICTATION_RECOGNIZER) +
+            remember { RecognizerChoice.others(ctx) }.map { it.label to RecognizerChoice.value(it.component) }
+        ListPreference(setting, items, Defaults.PREF_DICTATION_RECOGNIZER, description = setting.description)
+    },
     Setting(
         context, Settings.PREF_DICTATION_USE_BLUETOOTH_MIC,
         R.string.dictation_use_bluetooth_mic, R.string.dictation_use_bluetooth_mic_summary

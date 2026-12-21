@@ -13,7 +13,10 @@ packages are still named `helium314.*`; that is HeliBoard heritage, not a mistak
   declined, whatever else it does. Check the built APK, not only the source manifest:
   `"$ANDROID_HOME/build-tools/36.0.0/aapt2" dump permissions app/build/outputs/apk/debug/Droneboard_*-debug.apk`
   must not list `android.permission.INTERNET`.
-- Dictation audio goes only to Offline Speech to Text on the same phone.
+- Dictation audio goes only to Offline Speech to Text on the same phone, or to another recognition service on the
+  phone that the user picked in Settings > Dictation and that declares it takes caller audio (`RecognizerChoice`).
+  The keyboard always records itself; no recogniser opens the microphone. Personal dictionary words and the
+  audio-file route stay with OSTT.
 - Imported files (dictionaries, backups, personal dictionary lists) are untrusted input. The native
   readers check every offset and length before use; keep it that way (see "Native code" below).
 - The signing key. Every release is signed with the same certificate; see "Releasing".

@@ -58,13 +58,23 @@ class DictationAudioProvider : FileProvider() {
  *
  * [words] gives the user's own words for a request (see [DictationWords]); they go with every request, whatever
  * the way, and are never logged.
+ *
+ * [service] is the recognition service to use ([RecognizerChoice]): OSTT's, or another app's that the user
+ * picked. Another recogniser gets the live stream or the pieces, both through the standard caller-audio extras;
+ * the file route is OSTT's own contract and stays with OSTT.
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 class OsttTranscriber(
     private val context: Context,
     private val listener: Listener,
     private val words: () -> List<String> = { emptyList() },
+    private val service: ComponentName? = null,
 ) {
+    /** OSTT is the recogniser (the default), as opposed to another app the user picked. */
+    private val ostt = service == null || RecognizerChoice.isOstt(service)
+
+    /** The service to send a request to, looked up again for OSTT as before. */
+    private fun target(): ComponentName? = if (ostt) component(context) else service
 
     companion object {
         const val OSTT_PACKAGE = "app.offlinespeechtotext"
@@ -87,7 +97,7 @@ class OsttTranscriber(
         private const val PIECES_IN_MEMORY = 2
 
         /** OSTT's service says in its manifest how long a caller-audio request may last, in seconds. */
-        private const val META_CALLER_AUDIO_MAX_SECONDS = "app.offlinespeechtotext.capability.CALLER_AUDIO_MAX_SECONDS"
+        const val META_CALLER_AUDIO_MAX_SECONDS = "app.offlinespeechtotext.capability.CALLER_AUDIO_MAX_SECONDS"
         /** OSTT's service says in its manifest how many of the caller's words it reads per request. */
         private const val META_BIASING_STRINGS_MAX_COUNT = "app.offlinespeechtotext.capability.BIASING_STRINGS_MAX_COUNT"
         /** RecognizerIntent.EXTRA_BIASING_STRINGS; the name is spelled out as OSTT's contract does. */
@@ -202,13 +212,14 @@ class OsttTranscriber(
         val version = versionCode(context)
         val bound = capabilities.callerAudioMaxSeconds
         val feed = if (haveFile && LiveRoute.live(bound)) openLive() else null
-        val takesFiles = memory.useFile(version, declaresFileApi(context))
+        val takesFiles = ostt && memory.useFile(version, declaresFileApi(context))
         val route = when {
             feed != null -> "live stream"
             !haveFile -> "pieces while recording (no place for a file)"
             takesFiles -> "one file after the stop"
             else -> "pieces after the stop"
         }
+        if (!ostt) Log.i(TAG, "dictation goes to another recogniser the user chose, ${service?.packageName}")
         Log.i(TAG, "dictation route: $route (OSTT $version reads caller audio for $bound s, takes files: $takesFiles, " +
             "reads up to ${capabilities.biasingMaxCount} preferred words)")
         return feed
@@ -231,7 +242,7 @@ class OsttTranscriber(
 
     private fun startLive(l: Live) {
         if (cancelled || live !== l || l.released || !l.session.streaming || l.recognizer != null) return
-        val c = component(context)
+        val c = target()
         if (c == null) {
             liveBroken(l, "Offline Speech to Text is not installed")
             return
@@ -388,7 +399,7 @@ class OsttTranscriber(
     private fun sendRecording(file: File, uri: Uri?, durationMs: Long) {
         val version = versionCode(context)
         val declared = declaresFileApi(context)
-        if (uri == null || !memory.useFile(version, declared)) {
+        if (uri == null || !ostt || !memory.useFile(version, declared)) {
             Log.i(TAG, "recording of $durationMs ms goes in pieces (OSTT $version, takes files: $declared, remembered: ${memory.support(version)})")
             submitInPieces(file)
             return
@@ -467,7 +478,7 @@ class OsttTranscriber(
     }
 
     private fun start(job: Job) {
-        val c = component(context)
+        val c = target()
         if (c == null) {
             fail(job, "Offline Speech to Text is not installed", busy = false, problem = Problem.NOT_INSTALLED)
             return

@@ -64,6 +64,7 @@ object Defaults {
     const val PREF_DICTATION_USE_BLUETOOTH_MIC = true
     const val PREF_DICTATION_BACKSPACE_UNDO = false
     const val PREF_DICTATION_SEND_PERSONAL_WORDS = true
+    const val PREF_DICTATION_RECOGNIZER = "" // Offline Speech to Text; else a recognition service's flattened name
     const val PREF_SUGGEST_EMOJIS = true
     const val PREF_INLINE_EMOJI_SEARCH = true
     const val PREF_SHOW_EMOJI_DESCRIPTIONS = true

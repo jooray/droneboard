@@ -37,4 +37,8 @@
     <string name="dictation_backspace_undo_summary">The first backspace right after dictation deletes everything that was just dictated and copies it to the clipboard</string>
     <string name="dictation_send_personal_words">Use personal dictionary words for dictation</string>
     <string name="dictation_send_personal_words_summary">Words from your personal dictionary are passed to Offline Speech to Text with each dictation, so that names and special terms are spelled right. They stay on the phone and the speech app does not keep them. When this is off, no words are passed.</string>
+    <!-- Setting: which installed speech recognition app the mic key dictates with -->
+    <string name="dictation_recognizer">Speech recognition app</string>
+    <string name="dictation_recognizer_default">Offline Speech to Text (default)</string>
+    <string name="dictation_recognizer_summary">Only apps that can take the keyboard\'s recording are listed. Another app receives your voice, and whether it stays on the phone is up to that app. Personal dictionary words go only to Offline Speech to Text.</string>
 </resources>

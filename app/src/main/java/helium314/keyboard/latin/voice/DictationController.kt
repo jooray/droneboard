@@ -150,7 +150,8 @@ class DictationController(private val ime: LatinIME) : VoiceInputView.Actions, O
     }
 
     private fun start() {
-        val ostt = OsttTranscriber.component(ime)
+        // OSTT unless the user picked another recogniser that is still there (RecognizerChoice)
+        val ostt = RecognizerChoice.component(ime)
         if (ostt == null) {
             showOsttProblem(if (OsttTranscriber.installed(ime)) OsttTranscriber.Problem.OTHER else OsttTranscriber.Problem.NOT_INSTALLED)
             return
@@ -171,13 +172,14 @@ class DictationController(private val ime: LatinIME) : VoiceInputView.Actions, O
         rotation.reset()
         main.removeCallbacks(rotationTimeout)
         // decided here, before the microphone opens: how this dictation reaches Offline Speech to Text
-        val capabilities = OsttTranscriber.capabilities(ime, ostt)
+        // the personal dictionary's words only ever go to OSTT
+        val capabilities = RecognizerChoice.usable(ostt, OsttTranscriber.capabilities(ime, ostt))
         // names from the personal dictionary go with every request of this dictation, if the user lets them
         if (capabilities.biasingMaxCount > 0) {
             wordsUsed = true
             DictationWords.refresh(ime)
         }
-        val t = OsttTranscriber(ime, this) { DictationWords.forRequest(ime, capabilities.biasingMaxCount) }
+        val t = OsttTranscriber(ime, this, { DictationWords.forRequest(ime, capabilities.biasingMaxCount) }, ostt)
         transcriber = t
         // a live request is only read for so long, so a streamed recording ends before that
         val maxSeconds = if (LiveRoute.live(capabilities.callerAudioMaxSeconds))

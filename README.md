@@ -20,6 +20,7 @@ Czech, Slovak, English, German, Spanish, Dutch and Hungarian, plus Slovak and Cz
 - **One-tap dictation** with a microphone at the right end of the suggestion strip. The keyboard records the audio itself and hands it to [Offline Speech to Text](https://zapstore.dev/apps/app.offlinespeechtotext) for transcription on the phone.
   - It records from Bluetooth headsets, including LE Audio and hearing aids, and falls back to the phone mic if the headset stays silent.
   - Long dictation is split into pieces, so you can keep talking past OSTT's 60-second limit.
+  - Another speech recognition app on the phone can be picked instead, if it can take the keyboard's recording (Settings > Dictation).
 - **The Gboard look and defaults:**
   - Material You colors, rounded keys, pill-shaped enter and `?123` keys;
   - Gboard's order of long-press characters;
@@ -68,7 +69,7 @@ You need the Android SDK and NDK 28. The native swipe library is prebuilt in `ap
 
 - No `INTERNET` permission, no analytics, no crash reporting.
 - The keyboard downloads nothing. Extra dictionaries are imported from a file, see [docs/dictionaries.md](docs/dictionaries.md).
-- Dictation audio goes to Offline Speech to Text on the same phone and nowhere else.
+- Dictation audio goes to Offline Speech to Text on the same phone and nowhere else, unless you pick another speech recognition app in the settings; then it goes to that app, and what happens to it there is up to that app. Personal dictionary words go only to Offline Speech to Text.
 - Contacts in suggestions are optional and off by default.
 
 ## Contributing
