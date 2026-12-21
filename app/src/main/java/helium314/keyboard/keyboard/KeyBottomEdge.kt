@@ -8,7 +8,7 @@ import helium314.keyboard.latin.R
 
 /**
  * Droneboard: the key backgrounds with borders draw a 1dp darker line under each key, the layer
- * [R.id.key_bottom_edge] of their layer lists. With Settings > Appearance > "Bottom edge of keys" off it is made
+ * [R.id.key_bottom_edge] of their layer lists. With Settings > Theme & layout > "Bottom edge of keys" off it is made
  * transparent; the key face keeps its size and place. [drawable] must be mutated already, as the backgrounds of
  * [KeyboardView] are, so other users of the same resource keep the edge.
  */

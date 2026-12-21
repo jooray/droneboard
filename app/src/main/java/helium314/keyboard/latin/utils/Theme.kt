@@ -25,10 +25,18 @@ fun Theme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit
         if (dark) darkColorScheme(
             primary = Color(0xFFC9D1D3),
             onPrimary = Color(0xFF2E3A44),
+            // cards and icon tiles of the settings: slate, not Material's baseline purple
+            surfaceContainerLow = Color(0xFF1F2529),
+            secondaryContainer = Color(0xFF37444E),
+            onSecondaryContainer = Color(0xFFDCE3E6),
         )
         else lightColorScheme(
             primary = Color(0xFF2E3A44),
             secondary = Color(0xFFB23A2E),
+            // cards and icon tiles of the settings: fog, not Material's baseline purple
+            surfaceContainerLow = Color(0xFFECEFF1),
+            secondaryContainer = Color(0xFFDCE3E6),
+            onSecondaryContainer = Color(0xFF2E3A44),
         )
     }
     MaterialTheme(
