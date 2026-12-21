@@ -256,7 +256,7 @@ class ClipboardHistoryManager(
         // Droneboard quick clips: an e-mail address, a link or a one-time code from the copied text get their own pills
         val quickClips = if (hasText && !isClipSensitive(inputType) && !InputTypeUtils.isNumberInputType(inputType))
             QuickClips.extract(content) else emptyList()
-        val quickClipViews = quickClips.mapIndexed { index, clip ->
+        val quickClipViews = quickClips.map { clip ->
             val semanticIcon = makeQuickClipIcon(clip.type, iconSizePx, colors, density)
             TextView(latinIME).apply {
                 text = QuickClips.label(clip)
@@ -280,12 +280,9 @@ class ClipboardHistoryManager(
                     binding.root.isGone = true
                     latinIME.setNeutralSuggestionStrip()
                 }
-                val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, chipHeightPx).apply {
-                    marginEnd = chipGapPx
-                }
-                chipsRow.addView(this, index, lp)
             }
         }
+        addQuickClipChips(chipsRow, quickClipViews, chipHeightPx, chipGapPx)
         textView.maxWidth = ((if (quickClipViews.isNotEmpty()) 180f else 260f) * density).toInt()
         mainChip.background = makeChipPillDrawable(colors, density)
 
@@ -409,6 +406,19 @@ class ClipboardHistoryManager(
         private var dontShowCurrentSuggestion: Boolean = false
 
         const val RECENT_TIME_MILLIS = 3 * 60 * 1000L // 3 minutes (for clipboard suggestions)
+
+        /**
+         * Puts the quick-clip pills ([chips], in order) into the clipboard suggestion's [row] of chips, after the
+         * chip with the whole copied text: the first chip always pastes everything that was copied.
+         */
+        internal fun addQuickClipChips(row: LinearLayout, chips: List<View>, heightPx: Int, gapPx: Int) {
+            chips.forEach { chip ->
+                val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, heightPx).apply {
+                    marginStart = gapPx
+                }
+                row.addView(chip, lp)
+            }
+        }
 
         private fun maySaveFromUri(uri: Uri?, context: Context): Boolean {
             val maxSize = context.prefs().getInt(Settings.PREF_CLIPBOARD_FILES_SIZE_LIMIT, Defaults.PREF_CLIPBOARD_FILES_SIZE_LIMIT)
