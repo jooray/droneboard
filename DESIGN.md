@@ -145,11 +145,13 @@ Everything above is the website. The app's settings screens (Jetpack Compose, Ma
 
 ### Rows are cards
 - One row, one card: rounded 20 dp, 12 dp from the screen edges, 4 dp between cards, at least 60 dp tall, 14 dp inside left and right and 10 dp top and bottom. The ripple is clipped to the card.
-- Any list row that is not a `Preference` uses `Modifier.settingsCard(onClick)`, so Languages, Dictionaries, the personal dictionary's words, the recorded swipes and new lists look the same as the preference rows. A setting that picks from a menu (the layouts of a language) is a `DropDownCard`: title on top, the current choice below it like a description, the menu opens from the card.
+- Any list row that is not a `Preference` uses `Modifier.settingsCard(onClick)`, so Languages, Dictionaries, the personal dictionary's words, the recorded swipes and new lists look the same as the preference rows. A setting that picks from a menu (the layouts of a language) is a `DropDownCard`: title on top, the name of the current choice below it like a description, and at the end, on one vertically centred line, the choice's own buttons (edit, delete), the chevron and the card's buttons (add, default). The card and the chevron open the menu whenever there is a choice, a single one too, so its buttons stay reachable; each menu entry shows its name with its own buttons.
 - The personal dictionary's word list is cards too, with its letter index beside them at the end edge: the index stays outside the cards, so it does not cover them and the rows keep their whole tap target. The word is the card title (`titleMedium`), shortcut and weight the description.
 - A block of text or controls that is not a row (the summary of the recorded swipes, the options and the export note of the swipe recorder) is one card with `settingsCard(null)`. The swipe recorder's prompt and its text field stay on the page: they are the work area, not a setting.
 - An action of a screen (Import, Export, Delete all) is a card with only its label in `titleMedium`, `primary`, or `error` for a destructive one.
 - Title `titleMedium` (semi-bold), description `bodyMedium` 2 dp below. A trailing control (switch, chevron, value) sits at the end, vertically centred.
+- Trailing buttons are icon buttons with a 48 dp touch target, a 24 dp icon whatever size its drawable has, in `onSurfaceVariant`, side by side without extra gaps.
+- A card with a switch is one switch: the whole card toggles (`SwitchCard`, `Modifier.settingsToggleCard`, `Role.Switch`) and the `Switch` inside has no `onCheckedChange` of its own, so TalkBack reads the title with the state once. A card whose tap does something else (open a language) keeps its switch as a separate control.
 - No shadows, borders or gradients on rows: scrolling a long list must stay as cheap as before.
 
 ### Icons

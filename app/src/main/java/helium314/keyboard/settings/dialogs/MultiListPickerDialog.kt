@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,10 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.utils.Theme
@@ -58,9 +60,10 @@ fun <T: Any> MultiListPickerDialog(
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
+                            // the whole row is one switch for touch and for accessibility services
                             modifier = Modifier
-                                .clickable {
-                                    selected = if (item in selected) selected - item else selected + item
+                                .toggleable(value = item in selected, role = Role.Switch) {
+                                    selected = if (it) selected + item else selected - item
                                 }
                                 .padding(horizontal = 16.dp)
                                 .heightIn(min = 40.dp)
@@ -71,9 +74,8 @@ fun <T: Any> MultiListPickerDialog(
                             }
                             Switch(
                                 checked = item in selected,
-                                onCheckedChange = {
-                                    selected = if (it) selected + item else selected - item
-                                }
+                                onCheckedChange = null,
+                                modifier = Modifier.minimumInteractiveComponentSize()
                             )
                         }
                     }

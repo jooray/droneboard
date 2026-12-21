@@ -619,6 +619,10 @@ language, hence "No language". -->
     <string name="prefs_enable_hardware_keyboard">Hardware keyboard support</string>
     <!-- Title of the button to revert to the default value of the device in the settings dialog. Preferably 10 characters or less. -->
     <string name="button_default">Default</string>
+    <!-- Spoken description of the button that opens a list or shows more details -->
+    <string name="button_expand">Expand</string>
+    <!-- Spoken action of a settings card that opens a list of choices ("Double-tap to show choices") -->
+    <string name="show_choices">Show choices</string>
     <!-- Title of the setup wizard welcome screen. %s is the application name. -->
     <string name="setup_welcome_title">"Welcome to %s"</string>
     <!-- Additional title of the setup wizard welcome screen, just below the setup_welcome_title. -->

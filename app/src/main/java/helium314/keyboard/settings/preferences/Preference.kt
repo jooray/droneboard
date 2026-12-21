@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -21,12 +22,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -59,15 +62,33 @@ object SettingsCard {
 /**
  * One settings card: margin, rounded background, ripple clipped to the shape when clickable, padding.
  * Use it for list rows that are not a [Preference] so every screen has the same cards.
+ * [role] and [onClickLabel] tell accessibility services what a tap does.
  */
 @Composable
-fun Modifier.settingsCard(onClick: (() -> Unit)?): Modifier {
+fun Modifier.settingsCard(onClick: (() -> Unit)?): Modifier = settingsCard(onClick, role = null, onClickLabel = null)
+
+@Composable
+fun Modifier.settingsCard(onClick: (() -> Unit)?, role: Role?, onClickLabel: String?): Modifier =
+    settingsCardWith(
+        if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, role = role) { onClick() } else null
+    )
+
+/**
+ * A settings card that is one switch: a tap anywhere toggles it, and accessibility services see one switch.
+ * The [androidx.compose.material3.Switch] drawn inside must get `onCheckedChange = null`, or it would be a second one.
+ */
+@Composable
+fun Modifier.settingsToggleCard(checked: Boolean, onCheckedChange: (Boolean) -> Unit): Modifier =
+    settingsCardWith(Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange))
+
+@Composable
+private fun Modifier.settingsCardWith(interaction: Modifier?): Modifier {
     val color = MaterialTheme.colorScheme.surfaceContainerLow
     return this
         .fillMaxWidth()
         .padding(horizontal = SettingsCard.horizontalMargin, vertical = SettingsCard.gap / 2)
         .then(
-            if (onClick != null) Modifier.clip(SettingsCard.shape).background(color).clickable { onClick() }
+            if (interaction != null) Modifier.clip(SettingsCard.shape).background(color).then(interaction)
             else Modifier.background(color, SettingsCard.shape)
         )
         .heightIn(min = SettingsCard.minHeight)
@@ -122,9 +143,37 @@ fun Preference(
     description: String? = null,
     @DrawableRes icon: Int? = null,
     value: @Composable (RowScope.() -> Unit)? = null,
+) = PreferenceCard(name, modifier.settingsCard(onClick), description, icon, value)
+
+/**
+ * A [Preference] that is a switch: the whole card toggles and is one switch for accessibility services
+ * (Material's advice for a list item with a switch). [extra] are further buttons after the switch.
+ */
+@Composable
+fun SwitchCard(
+    name: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+    @DrawableRes icon: Int? = null,
+    extra: @Composable (RowScope.() -> Unit)? = null,
+) = PreferenceCard(name, modifier.settingsToggleCard(checked, onCheckedChange), description, icon) {
+    // no onCheckedChange: the card is the switch; the size keeps the card as tall as with a tappable switch
+    Switch(checked = checked, onCheckedChange = null, modifier = Modifier.minimumInteractiveComponentSize())
+    extra?.invoke(this)
+}
+
+@Composable
+private fun PreferenceCard(
+    name: String,
+    cardModifier: Modifier,
+    description: String?,
+    @DrawableRes icon: Int?,
+    value: @Composable (RowScope.() -> Unit)?,
 ) {
     Row(
-        modifier = modifier.settingsCard(onClick),
+        modifier = cardModifier,
         horizontalArrangement = Arrangement.spacedBy(SettingsCard.horizontalPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -193,12 +242,11 @@ private fun PreferencePreview() {
                     onClick = {},
                     icon = R.drawable.ic_settings_about
                 )
-                Preference(
+                SwitchCard(
                     name = "Preference with switch",
-                    onClick = {}
-                ) {
-                    Switch(checked = true, onCheckedChange = {})
-                }
+                    checked = true,
+                    onCheckedChange = {}
+                )
                 SwitchPreference(
                     name = "SwitchPreference",
                     key = "none",

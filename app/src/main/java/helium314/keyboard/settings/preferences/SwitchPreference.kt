@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -66,17 +65,13 @@ fun SwitchPreference(
         prefs.edit { putBoolean(key, newValue) }
         onCheckedChange(newValue)
     }
-    Preference(
+    SwitchCard(
         name = name,
-        onClick = { switched(!value) },
+        checked = value,
+        onCheckedChange = { switched(it) },
         modifier = modifier,
         description = description
-    ) {
-        Switch(
-            checked = value,
-            onCheckedChange = { switched(it) },
-        )
-    }
+    )
 }
 
 @Composable

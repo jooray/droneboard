@@ -6,9 +6,11 @@ import android.graphics.drawable.VectorDrawable
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,7 +18,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,14 +35,18 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
+import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.ExpandButton
 import helium314.keyboard.latin.utils.dpToPx
+import helium314.keyboard.settings.preferences.SettingsCard
 import helium314.keyboard.settings.preferences.settingsCard
 
 @Composable
@@ -131,9 +136,11 @@ fun <T>DropDownField(
 }
 
 /**
- * [DropDownField] as a settings card (DESIGN.md, "App settings"): [title] on top, the [selectedItem] below it
- * like a description, the expand button and [extraButton] at the end. A tap on the card opens the menu, whose
- * entries are drawn by [itemContent] as well.
+ * A setting that picks from a menu, as a settings card (DESIGN.md, "App settings"): [title] on top, the
+ * [itemLabel] of [selectedItem] below it like a description. At the end, on one vertically centred line, the
+ * [itemActions] of the selected item, the expand button and [extraButton], all 48 dp icon buttons.
+ * A tap on the card or on the expand button opens the menu whenever there is an item, also a single one, so its
+ * actions stay reachable. Every menu entry shows its label and its own [itemActions].
  */
 @Composable
 fun <T> DropDownCard(
@@ -141,33 +148,52 @@ fun <T> DropDownCard(
     items: List<T>,
     selectedItem: T,
     onSelected: (T) -> Unit,
-    extraButton: @Composable (() -> Unit)? = null,
-    itemContent: @Composable (T) -> Unit,
+    itemLabel: @Composable (T) -> String,
+    itemActions: (@Composable RowScope.(T) -> Unit)? = null,
+    extraButton: (@Composable RowScope.() -> Unit)? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Box(Modifier.settingsCard(onClick = if (items.size > 1) ({ expanded = !expanded }) else null)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    val canExpand = items.isNotEmpty()
+    Box(
+        Modifier.settingsCard(
+            onClick = if (canExpand) ({ expanded = true }) else null,
+            role = Role.DropdownList,
+            onClickLabel = stringResource(R.string.show_choices)
+        )
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SettingsCard.horizontalPadding)
+        ) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                CompositionLocalProvider(
-                    LocalTextStyle provides MaterialTheme.typography.bodyMedium,
-                    LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant
-                ) {
-                    itemContent(selectedItem)
+                Text(
+                    itemLabel(selectedItem),
+                    modifier = Modifier.padding(top = 2.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            // the same colour as the trailing buttons of a Preference
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    itemActions?.invoke(this, selectedItem)
+                    ExpandButton(canExpand) { expanded = !expanded }
+                    extraButton?.invoke(this)
                 }
             }
-            ExpandButton(items.size > 1) { expanded = !expanded }
-            if (extraButton != null)
-                extraButton()
         }
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
-            items.forEach {
+            items.forEach { item ->
                 DropdownMenuItem(
-                    text = { itemContent(it) },
-                    onClick = { expanded = false; onSelected(it) }
+                    text = { Text(itemLabel(item)) },
+                    onClick = { expanded = false; onSelected(item) },
+                    trailingIcon = itemActions?.let { actions ->
+                        { Row(verticalAlignment = Alignment.CenterVertically) { actions(item) } }
+                    }
                 )
             }
         }
