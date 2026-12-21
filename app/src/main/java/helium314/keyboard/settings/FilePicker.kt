@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.FileUtils
+import helium314.keyboard.latin.dictionary.DictionaryImport
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.settings.dialogs.InfoDialog
@@ -71,7 +72,8 @@ fun dictionaryFilePicker(mainLocale: Locale?): ManagedActivityResultLauncher<Int
     var done by remember { mutableStateOf(false) }
     val picker = filePicker { uri ->
         cachedDictionaryFile.delete()
-        FileUtils.copyContentUriToNewFile(uri, ctx, cachedDictionaryFile)
+        // a failed or oversized copy leaves no file, and the dialog then says it is not a dictionary
+        runCatching { FileUtils.copyContentUriToNewFile(uri, ctx, cachedDictionaryFile, DictionaryImport.MAX_FILE_SIZE) }
         done = true
     }
     if (done)

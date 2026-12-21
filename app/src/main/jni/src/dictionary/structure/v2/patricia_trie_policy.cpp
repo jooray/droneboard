@@ -122,6 +122,11 @@ int PatriciaTriePolicy::getCodePointsAndProbabilityAndReturnCodePointCount(
             if (ptNodePos == startPos) {
                 // We found the position. Copy the rest of the code points in the buffer and return
                 // the length.
+                if (wordPos >= maxCodePointCount) {
+                    // Droneboard: longer than the caller's buffer, only in a malformed dictionary
+                    mIsCorrupted = true;
+                    return 0;
+                }
                 outCodePoints[wordPos] = character;
                 if (PatriciaTrieReadingUtils::hasMultipleChars(flags)) {
                     int nextChar = PatriciaTrieReadingUtils::getCodePointAndAdvancePosition(
@@ -130,6 +135,11 @@ int PatriciaTriePolicy::getCodePointsAndProbabilityAndReturnCodePointCount(
                     // or if there is some other bug
                     int charCount = maxCodePointCount;
                     while (NOT_A_CODE_POINT != nextChar && --charCount > 0) {
+                        if (wordPos + 1 >= maxCodePointCount) {
+                            // Droneboard: longer than the caller's buffer, only in a malformed dictionary
+                            mIsCorrupted = true;
+                            return 0;
+                        }
                         outCodePoints[++wordPos] = nextChar;
                         nextChar = PatriciaTrieReadingUtils::getCodePointAndAdvancePosition(
                                 mBuffer.data(), codePointTable, &pos);
@@ -199,12 +209,22 @@ int PatriciaTriePolicy::getCodePointsAndProbabilityAndReturnCodePointCount(
                     const int lastChar = PatriciaTrieReadingUtils::getCodePointAndAdvancePosition(
                             mBuffer.data(), codePointTable, &lastCandidatePtNodePos);
                     // We copy all the characters in this PtNode to the buffer
+                    if (wordPos >= maxCodePointCount) {
+                        // Droneboard: longer than the caller's buffer, only in a malformed dictionary
+                        mIsCorrupted = true;
+                        return 0;
+                    }
                     outCodePoints[wordPos] = lastChar;
                     if (PatriciaTrieReadingUtils::hasMultipleChars(lastFlags)) {
                         int nextChar = PatriciaTrieReadingUtils::getCodePointAndAdvancePosition(
                                 mBuffer.data(), codePointTable, &lastCandidatePtNodePos);
                         int charCount = maxCodePointCount;
                         while (-1 != nextChar && --charCount > 0) {
+                            if (wordPos + 1 >= maxCodePointCount) {
+                                // Droneboard: longer than the caller's buffer, only in a malformed dictionary
+                                mIsCorrupted = true;
+                                return 0;
+                            }
                             outCodePoints[++wordPos] = nextChar;
                             nextChar = PatriciaTrieReadingUtils::getCodePointAndAdvancePosition(
                                     mBuffer.data(), codePointTable, &lastCandidatePtNodePos);

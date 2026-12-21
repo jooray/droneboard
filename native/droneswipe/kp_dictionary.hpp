@@ -148,6 +148,7 @@ private:
     void clear_all();
     bool load_v1_buffer(const uint8_t* base, size_t size);
     bool load_v2_buffer(const uint8_t* base, size_t size);
+    bool validate_v2(size_t lower_pool_len, size_t kp_pool_len) const;
     void build_predict_tables();
     void bind_owned_pointers();
 

@@ -34,6 +34,7 @@ import java.util.Locale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import helium314.keyboard.latin.RichInputMethodManager
+import helium314.keyboard.latin.dictionary.DictionaryImport
 import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
 import helium314.keyboard.latin.makedict.CombinedInputOutput
 import helium314.keyboard.latin.makedict.DictIO
@@ -125,7 +126,10 @@ fun NewDictionaryDialog(
 }
 
 private fun checkDict(file: File): Pair<Int?, DictionaryHeader?> {
+    if (!file.isFile || file.length() > DictionaryImport.MAX_FILE_SIZE) return R.string.dictionary_file_error to null
     convertDictIfNecessary(file)
+    // Droneboard: native code reads the file from here on, so it must at least look like a dictionary
+    if (!DictionaryImport.isBinaryDictionary(file)) return R.string.dictionary_file_error to null
     val newHeader = DictionaryInfoUtils.getDictionaryFileHeaderOrNull(file)
         ?: return R.string.dictionary_file_error to null
 
@@ -139,7 +143,7 @@ private fun checkDict(file: File): Pair<Int?, DictionaryHeader?> {
 }
 
 private fun convertDictIfNecessary(file: File) {
-    if (DictionaryInfoUtils.getDictionaryFileHeaderOrNull(file) != null) return
+    if (DictionaryImport.isBinaryDictionary(file)) return
     val path = file.absolutePath
     try {
         val fusionDict = if (CombinedInputOutput.isCombinedDictionary(path))

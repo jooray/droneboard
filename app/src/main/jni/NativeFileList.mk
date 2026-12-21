@@ -36,6 +36,7 @@ LATIN_IME_CORE_SRC_FILES := \
         shortcut/shortcut_list_reading_utils.cpp) \
     $(addprefix dictionary/structure/v2/, \
         patricia_trie_policy.cpp \
+        ver2_dict_validator.cpp \
         ver2_patricia_trie_node_reader.cpp \
         ver2_pt_node_array_reader.cpp) \
     $(addprefix dictionary/structure/v4/, \

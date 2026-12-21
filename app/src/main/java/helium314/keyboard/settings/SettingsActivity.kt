@@ -38,6 +38,7 @@ import helium314.keyboard.latin.InputAttributes
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.FileUtils
 import helium314.keyboard.latin.define.DebugFlags
+import helium314.keyboard.latin.dictionary.DictionaryImport
 import helium314.keyboard.latin.dictionary.cleanUnusedMainDicts
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.AppLanguage
@@ -177,7 +178,8 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
         if (intent?.action == Intent.ACTION_VIEW) {
             intent?.data?.let {
                 cachedDictionaryFile.delete()
-                FileUtils.copyContentUriToNewFile(it, this, cachedDictionaryFile)
+                // a failed or oversized copy leaves no file, and the dialog then says it is not a dictionary
+                runCatching { FileUtils.copyContentUriToNewFile(it, this, cachedDictionaryFile, DictionaryImport.MAX_FILE_SIZE) }
                 dictUriFlow.value = it
             }
             intent = null

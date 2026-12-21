@@ -24,6 +24,7 @@
 #include "dictionary/structure/backward/v402/ver4_patricia_trie_policy.h"
 #include "dictionary/structure/pt_common/dynamic_pt_writing_utils.h"
 #include "dictionary/structure/v2/patricia_trie_policy.h"
+#include "dictionary/structure/v2/ver2_dict_validator.h"
 #include "dictionary/structure/v4/ver4_dict_buffers.h"
 #include "dictionary/structure/v4/ver4_dict_constants.h"
 #include "dictionary/structure/v4/ver4_patricia_trie_policy.h"
@@ -181,6 +182,11 @@ template<class DictConstants, class DictBuffers, class DictBuffersPtr, class Str
             AKLOGE("Dictionary versions 2 and 201 are incompatible with this version");
             break;
         case FormatUtils::VERSION_202:
+            // Droneboard: a dictionary can be imported from any file; the v2 readers trust it.
+            if (!Ver2DictValidator::isValid(mmappedBuffer->getReadOnlyByteArrayView())) {
+                AKLOGE("DICT: malformed version 202 dictionary, rejected. path: %s", path);
+                break;
+            }
             return DictionaryStructureWithBufferPolicy::StructurePolicyPtr(
                     new PatriciaTriePolicy(std::move(mmappedBuffer)));
         case FormatUtils::VERSION_4_ONLY_FOR_TESTING:

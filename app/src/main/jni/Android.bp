@@ -28,6 +28,7 @@ filegroup {
         "src/dictionary/structure/pt_common/patricia_trie_reading_utils.cpp",
         "src/dictionary/structure/pt_common/shortcut/shortcut_list_reading_utils.cpp",
         "src/dictionary/structure/v2/patricia_trie_policy.cpp",
+        "src/dictionary/structure/v2/ver2_dict_validator.cpp",
         "src/dictionary/structure/v2/ver2_patricia_trie_node_reader.cpp",
         "src/dictionary/structure/v2/ver2_pt_node_array_reader.cpp",
         "src/dictionary/structure/v4/ver4_dict_buffers.cpp",

@@ -621,6 +621,7 @@ bool KpDictionary::load_v2_buffer(const uint8_t* base, size_t size) {
     const uint32_t lower_pool_need = lower_off_ptr_[n_lower_];
     if (!get_sec("LWPL", lower_pool_need, 1, p, sl)) return false;
     lower_pool_ptr_ = (const char*)p;
+    const size_t lower_pool_len = sl;
     if (!get_sec("LOGC", (size_t)n_lower_ * 2, 2, p, sl)) return false;
     lower_logc_q_ptr_ = (const uint16_t*)p;
     if (!get_sec("BEST", (size_t)n_lower_ * 4, 4, p, sl)) return false;
@@ -632,6 +633,7 @@ bool KpDictionary::load_v2_buffer(const uint8_t* base, size_t size) {
     const uint32_t kp_pool_need = kp_off_ptr_[n_kps_];
     if (!get_sec("KPPL", kp_pool_need, 1, p, sl)) return false;
     kp_pool_ptr_ = (const char*)p;
+    const size_t kp_pool_len = sl;
     if (!get_sec("KPVS", ((size_t)n_kps_ + 1) * 4, 4, p, sl)) return false;
     kp_var_start_ptr_ = (const uint32_t*)p;
     const uint32_t kp_var_need = kp_var_start_ptr_[n_kps_];
@@ -687,6 +689,96 @@ bool KpDictionary::load_v2_buffer(const uint8_t* base, size_t size) {
     if (!get_sec("BYRG", 257 * 4, 4, p, sl)) return false;
     byte_range_ptr_ = (const uint32_t*)p;
 
+    // The footer hash only catches accidental damage: anyone who can write the file can also
+    // recompute it. Every offset and id that the accessors use without a check is validated
+    // here, once, so that a malformed file is rejected instead of read out of bounds.
+    return validate_v2(lower_pool_len, kp_pool_len);
+}
+
+namespace {
+
+// CSR offsets a[0..n]: non-decreasing and a[n] <= limit, so every [a[i], a[i+1]) stays inside.
+bool csr_ok(const uint32_t* a, size_t n, uint64_t limit) {
+    for (size_t i = 0; i < n; ++i) {
+        if (a[i] > a[i + 1]) return false;
+    }
+    return a[n] <= limit;
+}
+
+// Every id in a[0..n) is below bound.
+bool ids_below(const uint32_t* a, size_t n, uint32_t bound) {
+    for (size_t i = 0; i < n; ++i) {
+        if (a[i] >= bound) return false;
+    }
+    return true;
+}
+
+// String offsets off[0..n] into a pool of NUL-terminated strings: strictly increasing (each
+// string has at least its NUL), inside the pool, and each string ends with its NUL, so that
+// both the string_view accessors and the C-string callback of the trie stay inside the pool.
+bool string_offsets_ok(const uint32_t* off, size_t n, const char* pool, size_t pool_len) {
+    for (size_t i = 0; i < n; ++i) {
+        if (off[i] >= off[i + 1]) return false;
+    }
+    if (off[n] > pool_len) return false;
+    for (size_t i = 0; i < n; ++i) {
+        if (pool[off[i + 1] - 1] != '\0') return false;
+    }
+    return true;
+}
+
+}  // namespace
+
+bool KpDictionary::validate_v2(size_t lower_pool_len, size_t kp_pool_len) const {
+    // node ids share the TrieId with the alias bits (key_of)
+    if (n_nodes_ >= kAliasBase) return false;
+
+    // Trie: children of every node are valid node ids, terminals are valid key-path ids.
+    if (bfs_trie_) {
+        if (!csr_ok(all_child_start_ptr_, n_nodes_, n_nodes_)) return false;
+    } else {
+        if (!csr_ok(all_child_start_ptr_, n_nodes_, all_child_start_ptr_[n_nodes_])) return false;
+        if (!ids_below(all_child_list_ptr_, all_child_start_ptr_[n_nodes_], n_nodes_)) return false;
+    }
+    for (uint32_t n = 0; n < n_nodes_; ++n) {
+        const int32_t t = node_term_ptr_[n];
+        if (t < -1 || (t >= 0 && (uint32_t)t >= n_kps_)) return false;
+    }
+
+    // Strings
+    if (!string_offsets_ok(lower_off_ptr_, n_lower_, lower_pool_ptr_, lower_pool_len)) return false;
+    if (!string_offsets_ok(kp_off_ptr_, n_kps_, kp_pool_ptr_, kp_pool_len)) return false;
+
+    // Variants
+    for (uint32_t i = 0; i < n_lower_; ++i) {
+        if (best_variant_ptr_[i] != UINT32_MAX && best_variant_ptr_[i] >= n_variants_) return false;
+    }
+    if (!csr_ok(kp_var_start_ptr_, n_kps_, kp_var_start_ptr_[n_kps_])) return false;
+    if (!ids_below(kp_var_ids_ptr_, kp_var_start_ptr_[n_kps_], n_variants_)) return false;
+    for (uint32_t i = 0; i < n_variants_; ++i) {
+        const FlatVariant& fv = variants_ptr_[i];
+        if (fv.lower >= n_lower_) return false;
+        if (fv.surf_off != UINT32_MAX &&
+            (var_surf_pool_ptr_ == nullptr || (uint64_t)fv.surf_off + fv.surf_len > var_surf_pool_len_)) {
+            return false;
+        }
+    }
+
+    // Bigrams and trigrams: CSR offsets stay inside their word arrays, words are lowercase ids.
+    if (!csr_ok(big_start_ptr_, n_lower_, n_big_)) return false;
+    if (n_big_ > 0 && !ids_below(big_word_ptr_, n_big_, n_lower_)) return false;
+    if (n_tri_ctx_ > 0) {
+        if (!csr_ok(tri_start_ptr_, n_tri_ctx_, n_tri_)) return false;
+        if (n_tri_ > 0 && !ids_below(tri_word_ptr_, n_tri_, n_lower_)) return false;
+    } else if (n_tri_ != 0) {
+        return false;
+    }
+
+    // Predict tables
+    if (!ids_below(top_words_ptr_, n_top_words_, n_lower_)) return false;
+    if (!csr_ok(top_by_byte_start_ptr_, 256, top_by_byte_start_ptr_[256])) return false;
+    if (!ids_below(top_by_byte_ids_ptr_, top_by_byte_start_ptr_[256], n_lower_)) return false;
+    if (!csr_ok(byte_range_ptr_, 256, n_lower_)) return false;
     return true;
 }
 

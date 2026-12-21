@@ -46,8 +46,18 @@ const int ShortcutListReadingUtils::WHITELIST_SHORTCUT_PROBABILITY = 15;
 /* static */ int ShortcutListReadingUtils::readShortcutTarget(const ReadOnlyByteArrayView buffer,
         const int maxLength, int *const outWord, int *const pos) {
     // TODO: Use codePointTable for shortcuts.
-    return ByteArrayUtils::readStringAndAdvancePosition(buffer.data(), maxLength,
-            nullptr /* codePointTable */, outWord, pos);
+    // Droneboard: reads the whole target and keeps up to maxLength code points of it. Stopping
+    // inside a longer target (emoji sequences can be) would make the next entry be read from the
+    // middle of this one. The target is terminated inside its list (Ver2DictValidator).
+    int length = 0;
+    for (int codePoint = ByteArrayUtils::readCodePointAndAdvancePosition(buffer.data(),
+                nullptr /* codePointTable */, pos);
+            codePoint != NOT_A_CODE_POINT;
+            codePoint = ByteArrayUtils::readCodePointAndAdvancePosition(buffer.data(),
+                nullptr /* codePointTable */, pos)) {
+        if (length < maxLength) outWord[length++] = codePoint;
+    }
+    return length;
 }
 
 } // namespace latinime

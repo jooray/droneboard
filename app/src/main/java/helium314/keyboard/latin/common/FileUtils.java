@@ -40,12 +40,19 @@ public class FileUtils {
      *  still effectively blocking, as we only use small files which are mostly stored locally
      */
     public static void copyContentUriToNewFile(final Uri uri, final Context context, final File outfile) throws IOException {
+        copyContentUriToNewFile(uri, context, outfile, Long.MAX_VALUE);
+    }
+
+    /** As above, but fails (and leaves no file) when the content is larger than maxBytes. */
+    public static void copyContentUriToNewFile(final Uri uri, final Context context, final File outfile,
+            final long maxBytes) throws IOException {
         final boolean[] allOk = new boolean[] { true };
         final CountDownLatch wait = new CountDownLatch(1);
         ExecutorUtils.getBackgroundExecutor(ExecutorUtils.KEYBOARD).execute(() -> {
-            try {
-                copyStreamToNewFile(context.getContentResolver().openInputStream(uri), outfile);
-            } catch (IOException e) {
+            try (InputStream in = context.getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new IOException("could not open " + uri);
+                copyStreamToNewFile(in, outfile, maxBytes);
+            } catch (IOException | RuntimeException e) { // RuntimeException: e.g. a SecurityException of the provider
                 allOk[0] = false;
             } finally {
                 wait.countDown();
@@ -61,13 +68,31 @@ public class FileUtils {
     }
 
     public static void copyStreamToNewFile(final InputStream in, final File outfile) throws IOException {
+        copyStreamToNewFile(in, outfile, Long.MAX_VALUE);
+    }
+
+    /** Copies at most maxBytes; a longer stream fails with an IOException and the file is deleted. */
+    public static void copyStreamToNewFile(final InputStream in, final File outfile, final long maxBytes)
+            throws IOException {
         File parentFile = outfile.getParentFile();
         if (parentFile == null || (!parentFile.exists() && !parentFile.mkdirs())) {
             throw new IOException("could not create parent folder");
         }
-        FileOutputStream out = new FileOutputStream(outfile);
-        copyStreamToOtherStream(in, out);
-        out.close();
+        boolean ok = false;
+        try (FileOutputStream out = new FileOutputStream(outfile)) {
+            final byte[] buf = new byte[8192];
+            long total = 0;
+            int len;
+            while ((len = in.read(buf)) > 0) {
+                total += len;
+                if (total > maxBytes) throw new IOException("file is larger than " + maxBytes + " bytes");
+                out.write(buf, 0, len);
+            }
+            out.flush();
+            ok = true;
+        } finally {
+            if (!ok) outfile.delete();
+        }
     }
 
     public static void copyStreamToOtherStream(final InputStream in, final OutputStream out) throws IOException {
