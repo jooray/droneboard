@@ -6,6 +6,7 @@
 
 package helium314.keyboard.latin;
 
+import android.app.ActivityManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -77,11 +78,20 @@ public final class SystemBroadcastReceiver extends BroadcastReceiver {
                 !imm.getInputMethodList().isEmpty();
         final boolean isCurrentImeOfCurrentUser = isInputMethodManagerValidForUserOfThisProcess
                 && UncachedInputMethodManagerUtils.isThisImeCurrent(context, imm);
-        if (!isCurrentImeOfCurrentUser) {
+        // Droneboard: newer Android (15+) sends the boot broadcasts when an app is first started after a force-stop
+        // or an install, so the settings or setup screen the user just opened would vanish with the process.
+        final ActivityManager.RunningAppProcessInfo state = new ActivityManager.RunningAppProcessInfo();
+        ActivityManager.getMyMemoryState(state);
+        if (shouldKillProcess(isCurrentImeOfCurrentUser, state.importance)) {
             final int myPid = Process.myPid();
             Log.i(TAG, "Killing my process: pid=" + myPid);
             Process.killProcess(myPid);
         }
+    }
+
+    /** The process goes away only when it is not the keyboard and nothing of it is on screen ([importance]). */
+    static boolean shouldKillProcess(final boolean isCurrentIme, final int importance) {
+        return !isCurrentIme && importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE;
     }
 
     public static void toggleAppIcon(final Context context) {
