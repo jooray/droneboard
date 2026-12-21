@@ -72,7 +72,7 @@ fun SearchSettingsScreen(
 ) {
     SearchScreen(
         onClickBack = onClickBack,
-        title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        title = title,
         content = {
             if (content != null) content()
             else {
@@ -103,10 +103,40 @@ fun SearchSettingsScreen(
     )
 }
 
+/**
+ * A settings screen with the top bar (DESIGN.md, "App settings"): round tonal back button, the [title] in at
+ * most two lines (and an optional one-line [subtitle], e.g. the language of a list), round tonal search button.
+ * [icon] replaces the search button, [menu] adds an overflow menu. Without a search term the screen shows
+ * [content]; with one (or without [content]) it lists [filteredItems] with [itemContent].
+ */
 @Composable
 fun <T: Any?> SearchScreen(
     onClickBack: () -> Unit,
-    title: @Composable () -> Unit,
+    title: String,
+    filteredItems: (String) -> List<T>,
+    itemContent: @Composable (T) -> Unit,
+    subtitle: String? = null,
+    icon: @Composable (() -> Unit)? = null,
+    menu: List<Pair<String, () -> Unit>>? = null,
+    content: @Composable (ColumnScope.() -> Unit)? = null,
+) = SearchScreen(
+    onClickBack = onClickBack,
+    titleContent = { SettingsScreenTitle(title, subtitle) },
+    filteredItems = filteredItems,
+    itemContent = itemContent,
+    icon = icon,
+    menu = menu,
+    content = content,
+)
+
+/**
+ * [SearchScreen] with something other than text in the title place, such as the name field of the colors
+ * screen. A title that is text goes through the other overload, so it keeps the two-line limit.
+ */
+@Composable
+fun <T: Any?> SearchScreen(
+    onClickBack: () -> Unit,
+    titleContent: @Composable () -> Unit,
     filteredItems: (String) -> List<T>,
     itemContent: @Composable (T) -> Unit,
     icon: @Composable (() -> Unit)? = null,
@@ -147,7 +177,7 @@ fun <T: Any?> SearchScreen(
                     CompositionLocalProvider(
                         LocalTextStyle provides MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                         LocalContentColor provides MaterialTheme.colorScheme.onSurface
-                    ) { title() }
+                    ) { titleContent() }
                 }
                 if (icon == null)
                     FilledTonalIconButton(onClick = { setShowSearch(!showSearch) }) { SearchIcon() }
@@ -156,7 +186,7 @@ fun <T: Any?> SearchScreen(
                 if (menu != null)
                     Box {
                         var showMenu by remember { mutableStateOf(false) }
-                        IconButton(
+                        FilledTonalIconButton(
                             onClick = { showMenu = true }
                         ) {
                             Icon(
@@ -233,7 +263,29 @@ fun <T: Any?> SearchScreen(
     }
 }
 
-/** Standard Material 3 vertical overflow icon (24dp). */
+/** The longest a screen title may get in the top bar; longer (translated) titles end with an ellipsis. */
+const val SCREEN_TITLE_MAX_LINES = 2
+
+/**
+ * The title of a settings screen: [title] in at most [SCREEN_TITLE_MAX_LINES] lines, [subtitle] in one, both
+ * cut with an ellipsis. The text style (headlineSmall, bold) comes from the top bar of [SearchScreen].
+ */
+@Composable
+fun SettingsScreenTitle(title: String, subtitle: String? = null) {
+    Column {
+        Text(title, maxLines = SCREEN_TITLE_MAX_LINES, overflow = TextOverflow.Ellipsis)
+        if (subtitle != null)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+    }
+}
+
+/** Standard Material 3 vertical overflow icon (24 dp). */
 private val MoreVertVector: ImageVector by lazy {
     ImageVector.Builder(
         name = "MoreVert",

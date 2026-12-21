@@ -8,15 +8,22 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.ui.Alignment
+import helium314.keyboard.settings.preferences.SettingsCard
+import helium314.keyboard.settings.preferences.settingsCard
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -78,34 +85,54 @@ fun TypingSwipesScreen(onClickBack: () -> Unit) {
         title = stringResource(R.string.typing_swipes_data_title),
         settings = emptyList(),
     ) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(R.string.typing_swipes_count, stats.count, Formatter.formatShortFileSize(ctx, stats.bytes)),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(top = 12.dp)
-            )
-            Text(stringResource(R.string.typing_swipes_intro), style = MaterialTheme.typography.bodyMedium)
-            Text(
-                stringResource(R.string.typing_swipes_limit, TypingSwipeRecorder.MAX_RECORDS, (TypingSwipeRecorder.MAX_BYTES shr 20).toInt()),
-                style = MaterialTheme.typography.bodySmall
-            )
-            if (stats.full)
-                Text(stringResource(R.string.typing_swipes_full), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { confirmExport = true }, enabled = stats.count > 0) {
-                    Text(stringResource(R.string.typing_swipes_export))
-                }
-                TextButton(onClick = { confirmDelete = true }, enabled = stats.count > 0) {
-                    Text(stringResource(R.string.typing_swipes_delete_all))
+        // cards like the preference screens (DESIGN.md, "App settings"); the whole page scrolls as one list
+        val list = entries
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).asPaddingValues()
+        ) {
+            item {
+                Column(
+                    Modifier.settingsCard(null),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.typing_swipes_count, stats.count, Formatter.formatShortFileSize(ctx, stats.bytes)),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        stringResource(R.string.typing_swipes_intro),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        stringResource(R.string.typing_swipes_limit, TypingSwipeRecorder.MAX_RECORDS, (TypingSwipeRecorder.MAX_BYTES shr 20).toInt()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (stats.full)
+                        Text(stringResource(R.string.typing_swipes_full), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            HorizontalDivider()
-            val list = entries
+            item {
+                ActionCard(stringResource(R.string.typing_swipes_export), enabled = stats.count > 0) { confirmExport = true }
+            }
+            item {
+                ActionCard(stringResource(R.string.typing_swipes_delete_all), enabled = stats.count > 0, destructive = true) { confirmDelete = true }
+            }
             if (list != null && list.isEmpty())
-                Text(stringResource(R.string.typing_swipes_empty), style = MaterialTheme.typography.bodyMedium)
-            LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
-                items(list ?: emptyList()) { EntryRow(it) }
-            }
+                item {
+                    Text(
+                        stringResource(R.string.typing_swipes_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = SettingsCard.horizontalMargin + 8.dp, vertical = 16.dp)
+                    )
+                }
+            else if (list != null)
+                item { Spacer(Modifier.height(12.dp)) }
+            items(list ?: emptyList()) { EntryRow(it) }
+            item { Spacer(Modifier.height(12.dp)) }
         }
     }
 
@@ -140,7 +167,7 @@ private fun EntryRow(entry: TypingSwipeRecorder.Entry) {
     val ctx = LocalContext.current
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val deleted = entry.outcome == TypingSwipePolicy.DELETED
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    Column(Modifier.settingsCard(null), verticalArrangement = Arrangement.Center) {
         Text(buildAnnotatedString {
             if (entry.prevWords.isNotEmpty())
                 withStyle(SpanStyle(color = dim)) { append(entry.prevWords.joinToString(" ") + " ") }
@@ -154,6 +181,19 @@ private fun EntryRow(entry: TypingSwipeRecorder.Entry) {
             else -> stringResource(R.string.typing_swipes_accepted)
         }
         val time = DateUtils.formatDateTime(ctx, entry.time, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH)
-        Text("$label · $time", style = MaterialTheme.typography.bodySmall, color = dim)
+        Text("$label · $time", style = MaterialTheme.typography.bodyMedium, color = dim, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
+/** an action of this screen as a card, like the file actions of the personal dictionaries; red if it deletes */
+@Composable
+private fun ActionCard(label: String, enabled: Boolean, destructive: Boolean = false, onClick: () -> Unit) {
+    val color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+    Row(Modifier.settingsCard(if (enabled) onClick else null), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            label,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (enabled) color else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        )
     }
 }

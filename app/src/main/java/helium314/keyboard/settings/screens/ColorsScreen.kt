@@ -129,7 +129,7 @@ fun ColorsScreen(
         ctx.getActivity()?.contentResolver?.openOutputStream(uri)?.writer()?.use { it.write(getColorString(prefs, newThemeName.text)) }
     }
     SearchScreen(
-        title = {
+        titleContent = {
             var nameValid by rememberSaveable { mutableStateOf(true) }
             var nameField by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(newThemeName) }
             TextField(

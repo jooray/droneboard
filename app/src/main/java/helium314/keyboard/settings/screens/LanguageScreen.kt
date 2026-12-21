@@ -84,16 +84,8 @@ fun LanguageScreen(
 
     SearchScreen(
         onClickBack = onClickBack,
-        title = {
-            Column {
-                Text(stringResource(R.string.language_and_layouts_title))
-                Text(
-                    stringResource(R.string.text_tap_languages),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
+        title = stringResource(R.string.language_and_layouts_title),
+        subtitle = stringResource(R.string.text_tap_languages),
         filteredItems = { term ->
             sortedSubtypes.filter { subtype ->
                 subtype.displayName().replace("(", "")

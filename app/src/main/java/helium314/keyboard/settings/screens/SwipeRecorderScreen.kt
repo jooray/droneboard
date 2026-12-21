@@ -19,7 +19,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -60,6 +59,7 @@ import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getSecondaryLocales
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.settings.preferences.settingsCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -101,81 +101,95 @@ fun SwipeRecorderScreen(onClickBack: () -> Unit) {
         title = stringResource(R.string.swipe_recorder_title),
         settings = emptyList(),
     ) {
+        // the options and the export note are cards (DESIGN.md, "App settings"); the prompt between them is
+        // the work area and stays on the page
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(stringResource(R.string.swipe_recorder_intro), style = MaterialTheme.typography.bodyMedium)
-            if (file == null) {
-                Text(stringResource(R.string.swipe_recorder_no_storage), color = MaterialTheme.colorScheme.error)
-                return@Column
-            }
-            Segmented(
-                listOf(stringResource(R.string.swipe_recorder_mode_words), stringResource(R.string.swipe_recorder_mode_sentences)),
-                if (session.sentenceMode) 1 else 0
-            ) { session.setMode(it == 1) }
-            Segmented(
-                listOf(stringResource(R.string.swipe_recorder_style_normal), stringResource(R.string.swipe_recorder_style_sloppy)),
-                if (session.style == STYLE_SLOPPY) 1 else 0
-            ) { session.style = if (it == 1) STYLE_SLOPPY else STYLE_NORMAL }
-            Text(
-                stringResource(if (session.style == STYLE_SLOPPY) R.string.swipe_recorder_style_hint_sloppy else R.string.swipe_recorder_style_hint_normal),
-                style = MaterialTheme.typography.bodySmall
-            )
-            if (session.sentenceMode) {
-                Text(stringResource(R.string.swipe_recorder_languages), style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SENTENCE_FILES.keys.forEach { lang ->
-                        FilterChip(
-                            selected = lang in session.languages,
-                            onClick = { session.toggleLanguage(lang) },
-                            label = { Text(lang.uppercase()) }
-                        )
-                    }
+            Column(Modifier.settingsCard(null), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    stringResource(R.string.swipe_recorder_intro),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (file == null) {
+                    Text(stringResource(R.string.swipe_recorder_no_storage), color = MaterialTheme.colorScheme.error)
+                    return@Column
                 }
-            }
-            Spacer(Modifier.height(4.dp))
-
-            if (session.sentenceMode) SentencePrompt(session) else WordPrompt(session)
-
-            if (last.isNotEmpty())
-                Text(stringResource(R.string.swipe_recorder_last, last.joinToString(", ")), style = MaterialTheme.typography.bodySmall)
-            val canType = if (session.sentenceMode) session.sentence != null else session.word != null
-            OutlinedTextField(
-                value = session.field,
-                onValueChange = { session.field = it },
-                singleLine = true,
-                enabled = canType,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = if (session.sentenceMode) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
-                    imeAction = if (session.sentenceMode) ImeAction.Next else ImeAction.Default,
-                    platformImeOptions = PlatformImeOptions(privateImeOptions = SwipeRecorder.IME_OPTION),
-                ),
-                keyboardActions = KeyboardActions(onNext = { session.finishSentence(advance = true) }),
-                modifier = Modifier.fillMaxWidth().focusRequester(focus)
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Segmented(
+                    listOf(stringResource(R.string.swipe_recorder_mode_words), stringResource(R.string.swipe_recorder_mode_sentences)),
+                    if (session.sentenceMode) 1 else 0
+                ) { session.setMode(it == 1) }
+                Segmented(
+                    listOf(stringResource(R.string.swipe_recorder_style_normal), stringResource(R.string.swipe_recorder_style_sloppy)),
+                    if (session.style == STYLE_SLOPPY) 1 else 0
+                ) { session.style = if (it == 1) STYLE_SLOPPY else STYLE_NORMAL }
+                Text(
+                    stringResource(if (session.style == STYLE_SLOPPY) R.string.swipe_recorder_style_hint_sloppy else R.string.swipe_recorder_style_hint_normal),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 if (session.sentenceMode) {
-                    // skipped sentences keep their swipes, marked "skipped"
-                    TextButton(onClick = { session.finishSentence(advance = true, skipped = true) }, enabled = canType) {
-                        Text(stringResource(R.string.swipe_recorder_skip_sentence))
-                    }
-                    TextButton(onClick = { session.finishSentence(advance = true) }, enabled = canType) {
-                        Text(stringResource(R.string.swipe_recorder_next_sentence))
-                    }
-                } else {
-                    // skip a word that was swiped badly or by mistake; the recorded swipe stays in the file
-                    TextButton(onClick = { session.skipWord() }, enabled = canType) {
-                        Text(stringResource(R.string.swipe_recorder_skip))
+                    Text(stringResource(R.string.swipe_recorder_languages), style = MaterialTheme.typography.titleSmall)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SENTENCE_FILES.keys.forEach { lang ->
+                            FilterChip(
+                                selected = lang in session.languages,
+                                onClick = { session.toggleLanguage(lang) },
+                                label = { Text(lang.uppercase()) }
+                            )
+                        }
                     }
                 }
             }
-            Text(
-                stringResource(R.string.swipe_recorder_counter, recorded + session.pendingCount, earlierTotal + recorded + session.pendingCount),
-                style = MaterialTheme.typography.titleSmall
-            )
-            HorizontalDivider()
+            if (file == null) return@Column
+            Spacer(Modifier.height(4.dp))
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (session.sentenceMode) SentencePrompt(session) else WordPrompt(session)
+
+                if (last.isNotEmpty())
+                    Text(stringResource(R.string.swipe_recorder_last, last.joinToString(", ")), style = MaterialTheme.typography.bodySmall)
+                val canType = if (session.sentenceMode) session.sentence != null else session.word != null
+                OutlinedTextField(
+                    value = session.field,
+                    onValueChange = { session.field = it },
+                    singleLine = true,
+                    enabled = canType,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = if (session.sentenceMode) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
+                        imeAction = if (session.sentenceMode) ImeAction.Next else ImeAction.Default,
+                        platformImeOptions = PlatformImeOptions(privateImeOptions = SwipeRecorder.IME_OPTION),
+                    ),
+                    keyboardActions = KeyboardActions(onNext = { session.finishSentence(advance = true) }),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus)
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (session.sentenceMode) {
+                        // skipped sentences keep their swipes, marked "skipped"
+                        TextButton(onClick = { session.finishSentence(advance = true, skipped = true) }, enabled = canType) {
+                            Text(stringResource(R.string.swipe_recorder_skip_sentence))
+                        }
+                        TextButton(onClick = { session.finishSentence(advance = true) }, enabled = canType) {
+                            Text(stringResource(R.string.swipe_recorder_next_sentence))
+                        }
+                    } else {
+                        // skip a word that was swiped badly or by mistake; the recorded swipe stays in the file
+                        TextButton(onClick = { session.skipWord() }, enabled = canType) {
+                            Text(stringResource(R.string.swipe_recorder_skip))
+                        }
+                    }
+                }
+                Text(
+                    stringResource(R.string.swipe_recorder_counter, recorded + session.pendingCount, earlierTotal + recorded + session.pendingCount),
+                    style = MaterialTheme.typography.titleSmall
+                )
+            }
             ExportNote(ctx, file.parentFile?.absolutePath ?: file.absolutePath, file.name)
         }
     }
@@ -241,9 +255,13 @@ private fun SentencePrompt(session: RecorderSession) {
 @Composable
 private fun ExportNote(ctx: Context, dir: String, fileName: String) {
     val command = "adb pull $dir"
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.swipe_recorder_export_title), style = MaterialTheme.typography.titleSmall)
-        Text(stringResource(R.string.swipe_recorder_export_text), style = MaterialTheme.typography.bodySmall)
+    Column(Modifier.settingsCard(null), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.swipe_recorder_export_title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(R.string.swipe_recorder_export_text),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         SelectionContainer {
             Text(command, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
         }

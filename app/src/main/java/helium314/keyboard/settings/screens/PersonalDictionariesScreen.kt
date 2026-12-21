@@ -54,7 +54,7 @@ fun PersonalDictionariesScreen(
         (if (fileActions.importDone) listOf(SupportAskItem) else emptyList())
     SearchScreen(
         onClickBack = onClickBack,
-        title = { Text(stringResource(R.string.edit_personal_dictionary)) },
+        title = stringResource(R.string.edit_personal_dictionary),
         filteredItems = { term ->
             items.filter { item ->
                 if (item === SupportAskItem) return@filter term.isBlank() // never while searching

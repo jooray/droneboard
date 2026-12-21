@@ -294,7 +294,7 @@ private fun isKeyboardEnabled(ctx: Context): Boolean = runCatching {
 @Composable
 private fun WorkingDialog() {
     Dialog(onDismissRequest = { }, properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)) {
-        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Row(
                 Modifier.padding(24.dp),
                 verticalAlignment = Alignment.CenterVertically,

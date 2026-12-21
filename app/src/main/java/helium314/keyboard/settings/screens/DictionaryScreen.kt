@@ -53,7 +53,7 @@ fun DictionaryScreen(
     val dictPicker = dictionaryFilePicker(selectedLocale)
     SearchScreen(
         onClickBack = onClickBack,
-        title = { Text(stringResource(R.string.dictionary_settings_category)) },
+        title = stringResource(R.string.dictionary_settings_category),
         filteredItems = { term ->
             if (term.isBlank()) dictionaryLocales
             else dictionaryLocales.filter { loc ->

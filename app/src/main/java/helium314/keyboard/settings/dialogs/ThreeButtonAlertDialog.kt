@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import helium314.keyboard.latin.utils.Theme
+import helium314.keyboard.settings.preferences.SettingsCard
 import helium314.keyboard.latin.utils.previewDark
 
 @Composable
@@ -60,10 +61,13 @@ fun ThreeButtonAlertDialog(
             modifier = modifier.widthIn(min = 280.dp, max = 560.dp),
             propagateMinConstraints = true
         ) {
+            // Material 3 dialog container (DESIGN.md, "App settings"): 28 dp corners on surfaceContainerHigh, so a
+            // dialog is rounder than the 20 dp cards under it and stands out from the page; with the reduced
+            // padding the corners are the cards' 20 dp, so they do not cut into the content
             Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface,
-                contentColor = contentColorFor(MaterialTheme.colorScheme.surface),
+                shape = if (reducePadding) SettingsCard.shape else MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = contentColorFor(MaterialTheme.colorScheme.surfaceContainerHigh),
             ) {
                 Column(modifier = Modifier.padding(
                     start = if (reducePadding) 8.dp else 16.dp,

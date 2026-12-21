@@ -5,7 +5,6 @@ import android.content.ContentResolver
 import android.content.Context
 import android.database.Cursor
 import android.provider.UserDictionary
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -63,6 +62,7 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
 import helium314.keyboard.settings.DropDownField
 import helium314.keyboard.settings.SearchScreen
+import helium314.keyboard.settings.preferences.settingsCard
 import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -94,16 +94,8 @@ fun PersonalDictionaryScreen(
     val deleteAll = personalDictionaryDeleteAll(everything = false, locale = locale, export = fileActions.export) { reload++ }
     SearchScreen(
         onClickBack = onClickBack,
-        title = {
-            Column {
-                Text(stringResource(R.string.edit_personal_dictionary))
-                Text(
-                    locale.getLocaleDisplayNameForUserDictSettings(LocalContext.current),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
+        title = stringResource(R.string.edit_personal_dictionary),
+        subtitle = locale.getLocaleDisplayNameForUserDictSettings(ctx),
         menu = listOf(
             stringResource(R.string.personal_dictionary_import) to fileActions.import,
             stringResource(R.string.personal_dictionary_export) to fileActions.export,
@@ -181,19 +173,21 @@ private fun WordRow(word: Word, onClick: () -> Unit) {
         word.shortcut?.takeIf { it.isNotBlank() },
         weightText
     ).joinToString("  ·  ").ifEmpty { null }
+    // a card like every other settings row (DESIGN.md, "App settings"); the letter index sits beside the cards
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .heightIn(min = 56.dp)
-            .padding(vertical = 8.dp, horizontal = 16.dp)
+        modifier = Modifier.settingsCard(onClick)
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(word.word, style = MaterialTheme.typography.bodyLarge)
+            Text(word.word, style = MaterialTheme.typography.titleMedium)
             if (details != null) {
-                Text(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    details,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
             }
         }
         Icon(painterResource(R.drawable.ic_edit), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

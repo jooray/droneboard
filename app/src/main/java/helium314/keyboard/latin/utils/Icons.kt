@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -76,6 +77,14 @@ fun BackButton(onClick: () -> Unit) {
     }
 }
 
+/** delete in the settings top bar: a round tonal button like back and search, the bin in the error colour */
+@Composable
+fun TopBarDeleteButton(onClick: () -> Unit) {
+    FilledTonalIconButton(onClick = onClick) {
+        Icon(painterResource(R.drawable.ic_bin), stringResource(R.string.delete), tint = MaterialTheme.colorScheme.error)
+    }
+}
+
 @Preview
 @Composable
 private fun Preview() {
@@ -87,6 +96,7 @@ private fun Preview() {
                 CloseIcon(R.string.dialog_close)
                 EditButton { }
                 DeleteButton { }
+                TopBarDeleteButton { }
                 DefaultButton(false) { }
                 ExpandButton { }
             }

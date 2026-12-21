@@ -11,8 +11,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -292,14 +290,14 @@ private fun KeyboardTipsDialog(onDismissRequest: () -> Unit) {
         scrollContent = true,
         title = { Text(stringResource(R.string.keyboard_tips_title)) },
         content = {
+            // the tips are separated by space, not by divider lines (DESIGN.md, "App settings"); a dialog's
+            // rows are not cards
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                KEYBOARD_TIPS.forEachIndexed { index, tip ->
-                    if (index > 0) HorizontalDivider()
+                KEYBOARD_TIPS.forEach { tip ->
                     Column(
-                        modifier = Modifier.padding(top = if (index > 0) 4.dp else 0.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(

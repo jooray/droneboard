@@ -9,18 +9,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +42,7 @@ import androidx.core.graphics.drawable.toBitmap
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.utils.ExpandButton
 import helium314.keyboard.latin.utils.dpToPx
+import helium314.keyboard.settings.preferences.settingsCard
 
 @Composable
 fun WithSmallTitle(
@@ -54,24 +55,6 @@ fun WithSmallTitle(
     }
 }
 
-@Composable
-fun ActionRow(
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
-    verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
-    content: @Composable RowScope.() -> Unit
-) {
-    val clickableModifier = if (onClick != null) Modifier.clickable(onClick = onClick)
-    else Modifier
-    Row(
-        modifier = modifier
-            .then(clickableModifier)
-            .fillMaxWidth()
-            .heightIn(min = 48.dp),
-        verticalAlignment = verticalAlignment,
-        content = content
-    )
-}
 
 /** Icon if resource is a vector image, (bitmap) Image otherwise */
 @Composable
@@ -143,6 +126,50 @@ fun <T>DropDownField(
                 text = { itemContent(it) },
                 onClick = { expanded = false; onSelected(it) }
             )
+        }
+    }
+}
+
+/**
+ * [DropDownField] as a settings card (DESIGN.md, "App settings"): [title] on top, the [selectedItem] below it
+ * like a description, the expand button and [extraButton] at the end. A tap on the card opens the menu, whose
+ * entries are drawn by [itemContent] as well.
+ */
+@Composable
+fun <T> DropDownCard(
+    title: String,
+    items: List<T>,
+    selectedItem: T,
+    onSelected: (T) -> Unit,
+    extraButton: @Composable (() -> Unit)? = null,
+    itemContent: @Composable (T) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(Modifier.settingsCard(onClick = if (items.size > 1) ({ expanded = !expanded }) else null)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                CompositionLocalProvider(
+                    LocalTextStyle provides MaterialTheme.typography.bodyMedium,
+                    LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant
+                ) {
+                    itemContent(selectedItem)
+                }
+            }
+            ExpandButton(items.size > 1) { expanded = !expanded }
+            if (extraButton != null)
+                extraButton()
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            items.forEach {
+                DropdownMenuItem(
+                    text = { itemContent(it) },
+                    onClick = { expanded = false; onSelected(it) }
+                )
+            }
         }
     }
 }
