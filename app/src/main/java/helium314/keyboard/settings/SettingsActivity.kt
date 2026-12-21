@@ -88,7 +88,6 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
                 val inputAttributes = InputAttributes(EditorInfo(), false, packageName)
                 Settings.getInstance().loadSettings(ctx, resources.configuration.locale(), inputAttributes)
             },
-            lifecycleScope.launch(Dispatchers.Default) { setContentView(cvDeferred.await()) },
             lifecycleScope.launch(Dispatchers.IO) { cleanUnusedMainDicts(ctx) },
             lifecycleScope.launch(Dispatchers.IO) {
                 crashReportFiles.value = findCrashReports(!BuildConfig.DEBUG && !DebugFlags.DEBUG_ENABLED)
@@ -101,6 +100,8 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
         val spellchecker = intent?.getBooleanExtra("spellchecker", false) ?: false
 
         val cv = runBlocking { cvDeferred.await() }
+        // Droneboard: views are attached on the main thread (it waited in a background job before)
+        setContentView(cv)
         runBlocking { jobs.joinAll() }
         cv.setContent {
             Theme {
@@ -257,12 +258,19 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
         // but it's small enough to not care
         lateinit var settingsContainer: SettingsContainer
 
+        /** Droneboard: the emoji history changes while typing and is not shown in settings, so it redraws nothing. */
+        fun refreshesSettings(key: String?): Boolean = key !in emojiHistoryKeys
+        private val emojiHistoryKeys = setOf(
+            Settings.PREF_RECENT_EMOJIS, Settings.PREF_LAST_SHOWN_EMOJI_CATEGORY_ID,
+            Settings.PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID,
+        )
+
         var forceNight: Boolean? = null
         var forceTheme: String? = null
     }
 
     override fun onSharedPreferenceChanged(prefereces: SharedPreferences?, key: String?) {
-        prefChanged()
+        if (refreshesSettings(key)) prefChanged()
     }
 }
 
