@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <!-- Switch: the small symbol drawn in the corner of letter keys (e.g. @ on a). Off leaves only the digits on the top row. -->
+    <string name="show_symbol_hints">Symbolen op lettertoetsen tonen</string>
+    <string name="show_symbol_hints_summary">Als dit uit staat, blijven alleen de cijfers op de bovenste rij over. Lang indrukken biedt nog steeds alle symbolen aan.</string>
+    <!-- Switch: pull a key down to type the symbol shown in its corner (Gboard calls it "flick keys to enter symbols") -->
+    <string name="flick_symbols">Naar beneden vegen voor symbolen</string>
+    <string name="flick_symbols_summary">Veeg een toets naar beneden om het symbool in de hoek te typen. Een langere veeg typt nog steeds een woord.</string>
+    <!-- How far a key must be pulled down; five steps -->
+    <string name="flick_sensitivity">Gevoeligheid van vegen</string>
+    <string name="flick_sensitivity_low">Laag</string>
+    <string name="flick_sensitivity_medium_low">Vrij laag</string>
+    <string name="flick_sensitivity_normal">Normaal</string>
+    <string name="flick_sensitivity_medium_high">Vrij hoog</string>
+    <string name="flick_sensitivity_high">Hoog</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <!-- Switch: the small symbol drawn in the corner of letter keys (e.g. @ on a). Off leaves only the digits on the top row. -->
+    <string name="show_symbol_hints">Szimbólumok megjelenítése a betűbillentyűkön</string>
+    <string name="show_symbol_hints_summary">Kikapcsolva csak a felső sor számjegyei maradnak. A hosszú nyomás továbbra is minden szimbólumot felkínál.</string>
+    <!-- Switch: pull a key down to type the symbol shown in its corner (Gboard calls it "flick keys to enter symbols") -->
+    <string name="flick_symbols">Lehúzás szimbólumokhoz</string>
+    <string name="flick_symbols_summary">Húzd lefelé a billentyűt, hogy a sarkában látható szimbólumot írd be. A hosszabb csúsztatás továbbra is szót ír.</string>
+    <!-- How far a key must be pulled down; five steps -->
+    <string name="flick_sensitivity">Lehúzás érzékenysége</string>
+    <string name="flick_sensitivity_low">Alacsony</string>
+    <string name="flick_sensitivity_medium_low">Inkább alacsony</string>
+    <string name="flick_sensitivity_normal">Normál</string>
+    <string name="flick_sensitivity_medium_high">Inkább magas</string>
+    <string name="flick_sensitivity_high">Magas</string>
+</resources>

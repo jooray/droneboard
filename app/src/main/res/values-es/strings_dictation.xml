@@ -37,4 +37,8 @@
     <string name="dictation_backspace_undo_summary">El primer retroceso justo después de dictar borra todo lo que se acaba de dictar y lo copia al portapapeles</string>
     <string name="dictation_send_personal_words">Usar palabras del diccionario personal al dictar</string>
     <string name="dictation_send_personal_words_summary">Las palabras de su diccionario personal se pasan a Offline Speech to Text en cada dictado para que los nombres y los términos especiales se escriban bien. No salen del teléfono y la aplicación de voz no las guarda. Si lo desactiva, no se pasa ninguna palabra.</string>
+    <!-- Setting: which installed speech recognition app the mic key dictates with -->
+    <string name="dictation_recognizer">Aplicación de reconocimiento de voz</string>
+    <string name="dictation_recognizer_default">Offline Speech to Text (predeterminada)</string>
+    <string name="dictation_recognizer_summary">Solo se muestran las aplicaciones que pueden recibir la grabación del teclado. Otra aplicación recibe su voz, y que se quede en el teléfono depende de ella. Las palabras del diccionario personal solo se envían a Offline Speech to Text.</string>
 </resources>

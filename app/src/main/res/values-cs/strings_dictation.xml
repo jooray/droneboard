@@ -37,4 +37,8 @@
     <string name="dictation_backspace_undo_summary">První backspace hned po diktování smaže vše, co se právě nadiktovalo, a zkopíruje to do schránky</string>
     <string name="dictation_send_personal_words">Použít slova z osobního slovníku při diktování</string>
     <string name="dictation_send_personal_words_summary">Slova z vašeho osobního slovníku se při každém diktování předají aplikaci Offline Speech to Text, aby byla jména a odborné výrazy napsané správně. Zůstávají v telefonu a aplikace pro rozpoznávání řeči si je neukládá. Po vypnutí se nepředávají žádná slova.</string>
+    <!-- Setting: which installed speech recognition app the mic key dictates with -->
+    <string name="dictation_recognizer">Aplikace pro rozpoznávání řeči</string>
+    <string name="dictation_recognizer_default">Offline Speech to Text (výchozí)</string>
+    <string name="dictation_recognizer_summary">Nabízejí se jen aplikace, které umí převzít nahrávku z klávesnice. Jiná aplikace dostane váš hlas a zda zůstane v telefonu, rozhoduje ona. Slova z osobního slovníku dostane jen Offline Speech to Text.</string>
 </resources>

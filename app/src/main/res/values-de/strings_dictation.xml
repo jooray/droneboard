@@ -37,4 +37,8 @@
     <string name="dictation_backspace_undo_summary">Die erste Rücktaste direkt nach dem Diktieren löscht alles, was gerade diktiert wurde, und kopiert es in die Zwischenablage</string>
     <string name="dictation_send_personal_words">Wörter aus dem persönlichen Wörterbuch beim Diktieren verwenden</string>
     <string name="dictation_send_personal_words_summary">Wörter aus Ihrem persönlichen Wörterbuch werden bei jedem Diktat an Offline Speech to Text übergeben, damit Namen und Fachbegriffe richtig geschrieben werden. Sie bleiben auf dem Smartphone und die Sprach-App speichert sie nicht. Ausgeschaltet werden keine Wörter übergeben.</string>
+    <!-- Setting: which installed speech recognition app the mic key dictates with -->
+    <string name="dictation_recognizer">Spracherkennungs-App</string>
+    <string name="dictation_recognizer_default">Offline Speech to Text (Standard)</string>
+    <string name="dictation_recognizer_summary">Es werden nur Apps angezeigt, die die Aufnahme der Tastatur übernehmen können. Eine andere App erhält Ihre Stimme, und ob sie auf dem Smartphone bleibt, entscheidet diese App. Wörter aus dem persönlichen Wörterbuch gehen nur an Offline Speech to Text.</string>
 </resources>

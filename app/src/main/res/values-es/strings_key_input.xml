@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <!-- Switch: the small symbol drawn in the corner of letter keys (e.g. @ on a). Off leaves only the digits on the top row. -->
+    <string name="show_symbol_hints">Mostrar símbolos en las teclas de letras</string>
+    <string name="show_symbol_hints_summary">Si lo desactivas, solo quedan los dígitos de la fila superior. Al mantener pulsada una tecla siguen apareciendo todos los símbolos.</string>
+    <!-- Switch: pull a key down to type the symbol shown in its corner (Gboard calls it "flick keys to enter symbols") -->
+    <string name="flick_symbols">Deslizar hacia abajo para símbolos</string>
+    <string name="flick_symbols_summary">Desliza una tecla hacia abajo para escribir el símbolo de su esquina. Un deslizamiento más largo sigue escribiendo una palabra.</string>
+    <!-- How far a key must be pulled down; five steps -->
+    <string name="flick_sensitivity">Sensibilidad del deslizamiento</string>
+    <string name="flick_sensitivity_low">Baja</string>
+    <string name="flick_sensitivity_medium_low">Media-baja</string>
+    <string name="flick_sensitivity_normal">Normal</string>
+    <string name="flick_sensitivity_medium_high">Media-alta</string>
+    <string name="flick_sensitivity_high">Alta</string>
+</resources>

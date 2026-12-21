@@ -30,4 +30,8 @@
     <string name="dictation_use_bluetooth_mic">A headset mikrofonjának használata</string>
     <string name="dictation_use_bluetooth_mic_summary">Ha Bluetooth-headset csatlakozik, a diktálás annak mikrofonjáról vesz fel. Kikapcsolva mindig a telefon mikrofonja vesz fel.</string>
     <string name="voice_text_in_clipboard">A diktált szöveg a vágólapon van</string>
+    <!-- Setting: which installed speech recognition app the mic key dictates with -->
+    <string name="dictation_recognizer">Beszédfelismerő alkalmazás</string>
+    <string name="dictation_recognizer_default">Offline Speech to Text (alapértelmezett)</string>
+    <string name="dictation_recognizer_summary">Csak azok az alkalmazások jelennek meg, amelyek át tudják venni a billentyűzet felvételét. Más alkalmazás is megkapja a hangodat, és hogy a telefonon marad-e, azon az alkalmazáson múlik. A személyes szótár szavait csak az Offline Speech to Text kapja meg.</string>
 </resources>
