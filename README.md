@@ -73,7 +73,7 @@ You need the Android SDK and NDK 28. The native swipe library is prebuilt in `ap
 
 ## Contributing
 
-Droneboard is built with AI assistance, and AI-assisted contributions are welcome. Issues and pull requests too. Anyone may take any part of it under the license.
+Droneboard is built with AI assistance, and AI-assisted contributions are welcome. Bug fixes are welcome as pull requests; for a feature, please open an issue first, because features are decided by the maintainer. See [CONTRIBUTING.md](CONTRIBUTING.md), and report security problems privately as [SECURITY.md](SECURITY.md) describes. Anyone may take any part of it under the license.
 
 ## Credits
 
