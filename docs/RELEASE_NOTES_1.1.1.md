@@ -1,2 +1,2 @@
 - The rest of the settings now have the card look too: the settings of a single language, the personal dictionary's word list, the recorded swipes and the swipe recorder. Dialogs have rounder corners, and a long screen title stops after two lines.
-- On phones older than Android 12 the settings no longer have a faint purple background; the page is now in the same grey-blue as the cards, which stand out from it a little more.
+- On phones older than Android 12 the settings no longer have a faint purple background; the page is now a neutral grey-blue tint, and the cards stand out from it a little more.
