@@ -838,10 +838,14 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         armFlick(key);
     }
 
-    /** A flick is only possible for one finger on a character key of the main keyboard, with the setting on. */
+    /**
+     * A flick is only possible for one finger on a character key of the main keyboard (letters, and the symbol
+     * layouts' keys with a hint), with the setting on and the hints shown: a flick types what the corner shows.
+     */
     private void armFlick(@Nullable final Key key) {
         clearFlick();
-        if (key == null || !Settings.getValues().mFlickSymbols || mKeySwipeAllowed || sInGesture
+        final SettingsValues sv = Settings.getValues();
+        if (key == null || !sv.mFlickSymbols || !sv.mShowsHints || mKeySwipeAllowed || sInGesture
                 || mKeyDetector.alwaysAllowsKeySelectionByDraggingFinger() || getActivePointerTrackerCount() != 1)
             return;
         final PopupKeySpec symbol = FlickInput.symbolOf(key);

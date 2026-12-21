@@ -58,8 +58,10 @@ fun PreferencesScreen(
             Settings.PREF_SHOW_SYMBOL_HINTS else null,
         if (prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS))
             Settings.PREF_POPUP_KEYS_HINT_ORDER else null,
-        Settings.PREF_FLICK_SYMBOLS,
-        if (prefs.getBoolean(Settings.PREF_FLICK_SYMBOLS, Defaults.PREF_FLICK_SYMBOLS))
+        if (prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS))
+            Settings.PREF_FLICK_SYMBOLS else null,
+        if (prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS)
+            && prefs.getBoolean(Settings.PREF_FLICK_SYMBOLS, Defaults.PREF_FLICK_SYMBOLS))
             Settings.PREF_FLICK_SENSITIVITY else null,
         Settings.PREF_POPUP_KEYS_ORDER,
         Settings.PREF_SHOW_POPUP_HINTS,

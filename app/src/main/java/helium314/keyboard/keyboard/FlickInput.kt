@@ -5,6 +5,7 @@ import helium314.keyboard.keyboard.internal.PopupKeySpec
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * Droneboard: pull a key down to type the symbol shown in its corner, like Gboard's "flick keys to enter symbols".
@@ -23,9 +24,14 @@ object FlickInput {
     private val THRESHOLDS = floatArrayOf(0.65f, 0.5f, 0.4f, 0.3f, 0.22f)
     /** A stroke that goes further down than this many key heights is a swipe, never a flick. */
     const val MAX_PULL = 1.5f
-    /** Sideways room: this share of the key width, plus [SIDE_PER_PULL] of the downward pull. */
+    /**
+     * Sideways room: this share of the key width, plus [SIDE_PER_PULL] of the downward pull, at most [SIDE_MAX] key
+     * widths. A flick goes nearly straight down; a swipe to the key below and to the side (o to k, u to h: half a key
+     * width) leaves the shape and stays a word.
+     */
     private const val SIDE_SLOP = 0.25f
-    private const val SIDE_PER_PULL = 0.6f
+    private const val SIDE_PER_PULL = 0.25f
+    private const val SIDE_MAX = 0.4f
     /** Upward jitter that is tolerated, in key heights. */
     private const val UP_SLOP = 0.25f
 
@@ -41,7 +47,7 @@ object FlickInput {
     @JvmStatic
     fun stillPossible(dx: Int, dy: Int, keyWidth: Int, keyHeight: Int): Boolean =
         dy >= -UP_SLOP * keyHeight && dy <= MAX_PULL * keyHeight
-            && abs(dx) <= SIDE_SLOP * keyWidth + SIDE_PER_PULL * max(dy, 0)
+            && abs(dx) <= min(SIDE_SLOP * keyWidth + SIDE_PER_PULL * max(dy, 0), SIDE_MAX * keyWidth)
 
     /** Letting go at [dx], [dy] ends a flick. */
     @JvmStatic

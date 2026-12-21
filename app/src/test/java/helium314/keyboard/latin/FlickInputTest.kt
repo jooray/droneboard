@@ -123,7 +123,8 @@ class FlickInputTest {
         assertTrue(FlickInput.isFlick(0, 32, w, h, 4))
         assertFalse(FlickInput.isFlick(0, -50, w, h, 5)) // up is not a flick
         assertFalse(FlickInput.isFlick(80, 50, w, h, 3)) // mostly sideways
-        assertTrue(FlickInput.isFlick(30, 60, w, h, 3)) // a bit sideways is fine
+        assertTrue(FlickInput.isFlick(20, 60, w, h, 3)) // a bit sideways is fine
+        assertFalse(FlickInput.isFlick(30, 100, w, h, 3)) // half a key to the side one row down: a swipe (o to k)
         assertFalse(FlickInput.isFlick(0, 160, w, h, 3)) // longer than a flick: a swipe
         assertTrue(FlickInput.stillPossible(5, -10, w, h)) // jitter right after the touch
         assertFalse(FlickInput.stillPossible(0, -40, w, h))
@@ -236,5 +237,32 @@ class FlickInputTest {
         val spaceResult = run(true, Constants.CODE_SPACE, spaceRight)
         assertEquals(run(false, Constants.CODE_SPACE, spaceRight), spaceResult)
         assertEquals("hello world again", spaceResult.first) // the space swipe moved the cursor, typed nothing
+    }
+
+    /** Two-letter words one row down and half a key aside stay words: "ok" and "uh" are not o's or u's symbol. */
+    @Test fun diagonalSwipeOneRowDownIsAWord() {
+        start(flick = true)
+        for ((from, to) in listOf('o' to 'k', 'u' to 'h')) {
+            ShadowInputMethodService.reset()
+            latinIME.mInputLogic.startInput("", Settings.getValues(), false)
+            val a = key(from.code); val b = key(to.code)
+            val (ax, ay) = center(a); val (bx, by) = center(b)
+            var inGesture = false
+            stroke(ax to ay, (ax + bx) / 2 to (ay + by) / 2, bx to by) { inGesture = latinIME.mInputLogic.isInBatchInput }
+            assertTrue(inGesture, "$from$to")
+            assertFalse(typed.contains(a.hintLabel!!), "$from$to typed ${a.hintLabel}")
+        }
+    }
+
+    @Test fun noFlickWhenHintsAreHidden() {
+        latinIME.prefs().edit(commit = true) { putBoolean(Settings.PREF_SHOW_HINTS, false) }
+        try {
+            start(flick = true)
+            val e = key('e'.code)
+            stroke(center(e), below(e, 0.3f), below(e, 0.6f))
+            assertFalse(typed.contains("3"))
+        } finally {
+            latinIME.prefs().edit(commit = true) { remove(Settings.PREF_SHOW_HINTS) }
+        }
     }
 }
