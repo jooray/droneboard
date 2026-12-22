@@ -170,6 +170,7 @@ public class SettingsValues {
     public final boolean mAutoCorrectionEnabledPerUserSettings;
     public final boolean mAutoCorrectCapitalizedSuggestion;
     public final boolean mBackspaceRevertsAutocorrect;
+    public final boolean mGestureBackspaceDeletesLetter;
     public final boolean mAutoCorrectShortcuts;
     public final boolean mSuggestionsEnabled;
     private final boolean mOverrideShowingSuggestions;
@@ -271,6 +272,7 @@ public class SettingsValues {
         mAutoCorrectCapitalizedSuggestion = prefs.getBoolean(Settings.PREF_AUTOCORRECT_CAPITALIZED_SUGGESTION, Defaults.PREF_AUTOCORRECT_CAPITALIZED_SUGGESTION);
         mAutoCorrectShortcuts = prefs.getBoolean(Settings.PREF_AUTOCORRECT_SHORTCUTS, Defaults.PREF_AUTOCORRECT_SHORTCUTS);
         mBackspaceRevertsAutocorrect = prefs.getBoolean(Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT, Defaults.PREF_BACKSPACE_REVERTS_AUTOCORRECT);
+        mGestureBackspaceDeletesLetter = prefs.getBoolean(Settings.PREF_GESTURE_BACKSPACE_DELETES_LETTER, Defaults.PREF_GESTURE_BACKSPACE_DELETES_LETTER);
         mBigramPredictionEnabled = prefs.getBoolean(Settings.PREF_BIGRAM_PREDICTIONS, Defaults.PREF_BIGRAM_PREDICTIONS);
         mNeuralPredictions = prefs.getBoolean(Settings.PREF_NEURAL_PREDICTIONS, Defaults.PREF_NEURAL_PREDICTIONS);
         mSuggestPunctuation = prefs.getBoolean(Settings.PREF_SUGGEST_PUNCTUATION, Defaults.PREF_SUGGEST_PUNCTUATION);

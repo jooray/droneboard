@@ -44,6 +44,8 @@
     <string name="gesture_floating_preview_text">"Vista previa dinámica flotante"</string>
     <string name="gesture_space_aware">Gestos para frases</string>
     <string name="gesture_space_aware_summary">Introduce espacios al deslizar el dedo por la tecla Espacio mientras escribes con gestos</string>
+    <string name="gesture_backspace_deletes_letter">Retroceso borra una letra tras un gesto</string>
+    <string name="gesture_backspace_deletes_letter_summary">Justo después de una palabra escrita con un gesto, la tecla de retroceso borra solo la última letra en lugar de toda la palabra</string>
     <string name="subtype_en_GB">Inglés (Reino Unido)</string>
     <string name="subtype_en_US">Inglés (EE.UU.)</string>
     <string name="subtype_es_US">"Español (EE.UU.)"</string>

@@ -69,6 +69,7 @@ fun GestureTypingScreen(
         if (gestureEnabled) Settings.PREF_GESTURE_FLOATING_PREVIEW_TEXT else null,
         if (gestureEnabled && gestureFloatingPreviewEnabled) Settings.PREF_GESTURE_FLOATING_PREVIEW_DYNAMIC else null,
         if (gestureEnabled) Settings.PREF_GESTURE_SPACE_AWARE else null,
+        if (gestureEnabled) Settings.PREF_GESTURE_BACKSPACE_DELETES_LETTER else null,
         if (gestureEnabled) Settings.PREF_GESTURE_FAST_TYPING_COOLDOWN else null,
         if (gestureEnabled &&
             (prefs.getBoolean(Settings.PREF_GESTURE_PREVIEW_TRAIL, Defaults.PREF_GESTURE_PREVIEW_TRAIL) || gestureFloatingPreviewEnabled))
@@ -123,6 +124,11 @@ fun createGestureTypingSettings(context: Context): List<Setting> {
         },
         Setting(context, Settings.PREF_GESTURE_SPACE_AWARE, R.string.gesture_space_aware, R.string.gesture_space_aware_summary) {
             SwitchPreference(it, Defaults.PREF_GESTURE_SPACE_AWARE)
+        },
+        Setting(context, Settings.PREF_GESTURE_BACKSPACE_DELETES_LETTER,
+            R.string.gesture_backspace_deletes_letter, R.string.gesture_backspace_deletes_letter_summary)
+        {
+            SwitchPreference(it, Defaults.PREF_GESTURE_BACKSPACE_DELETES_LETTER)
         },
         Setting(context, Settings.PREF_GESTURE_FAST_TYPING_COOLDOWN, R.string.gesture_fast_typing_cooldown) { def ->
             SliderPreference(

@@ -679,9 +679,23 @@ class InputLogicTest {
         assertEquals("hello", text)
         functionalKeyPress(KeyCode.DELETE)
         assertEquals("", text)
+    }
 
-        // todo: now we want some way to disable delete-all on backspace, either per setting or something else
-        //  need to avoid getting into the mWordComposer.isBatchMode() part of handleBackspaceEvent
+    @Test fun `delete only the last letter of a glide typing word when set`() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_GESTURE_BACKSPACE_DELETES_LETTER, true) }
+        setText("")
+        glideTypingInput("hello")
+        assertEquals("hello", text)
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("hell", text)
+        assertEquals("hell", composingText)
+        assertEquals(false, composer.isBatchMode)
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("hel", text)
+        input('p')
+        assertEquals("help", text)
+        input(' ')
+        assertEquals("help ", text)
     }
 
     @Test fun `word of a swipe that arrives after the next swipe began is kept`() {

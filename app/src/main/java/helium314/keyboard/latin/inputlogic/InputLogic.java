@@ -1341,6 +1341,12 @@ public final class InputLogic {
             // When we exit this if-clause, mWordComposer.isComposingWord() will return false.
         }
         if (mWordComposer.isComposingWord()) {
+            if (mWordComposer.isBatchMode() && sv.mGestureBackspaceDeletesLetter && !deleteWord) {
+                // Optional: backspace edits the swiped word instead of rejecting it. Rebuild it as a
+                // typed word (key coordinates in place of the gesture's points), then delete below.
+                final int[] codePoints = StringUtils.toCodePointArray(mWordComposer.getTypedWord());
+                mWordComposer.setComposingWord(codePoints, getCoordinatesForCurrentKeyboard(codePoints));
+            }
             if (mWordComposer.isBatchMode()) {
                 final String rejectedSuggestion = mWordComposer.getTypedWord();
                 mWordComposer.reset();

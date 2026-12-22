@@ -44,6 +44,8 @@
     <string name="gesture_floating_preview_text">Schwebender Echtzeit-Vorschlag</string>
     <string name="gesture_space_aware">"Phrasengeste"</string>
     <string name="gesture_space_aware_summary">"Leerzeichen durch Bewegung über die Leertaste einfügen"</string>
+    <string name="gesture_backspace_deletes_letter">Rücktaste löscht nach einer Geste einen Buchstaben</string>
+    <string name="gesture_backspace_deletes_letter_summary">Direkt nach einem gewischten Wort löscht die Rücktaste nur den letzten Buchstaben statt des ganzen Wortes</string>
     <string name="subtype_en_GB">"Englisch (UK)"</string>
     <string name="subtype_en_US">"Englisch (USA)"</string>
     <string name="subtype_es_US">"Spanisch (USA)"</string>

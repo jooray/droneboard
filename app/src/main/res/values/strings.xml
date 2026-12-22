@@ -198,6 +198,8 @@
     <string name="gesture_space_aware">Phrase gesture</string>
     <!-- Description for "gesture_space_aware" option. The user can input multiple words by gliding through the space key during a gesture input.-->
     <string name="gesture_space_aware_summary">Input spaces during gestures by gliding to the space key</string>
+    <string name="gesture_backspace_deletes_letter">Backspace deletes one letter after a gesture</string>
+    <string name="gesture_backspace_deletes_letter_summary">Right after a swiped word, backspace removes only its last letter instead of the whole word</string>
     <!-- Title of the setting to adjust the fast-typing gesture cooldown-->
     <string name="gesture_fast_typing_cooldown">Rapid typing cooldown</string>
     <!-- The text that represents no cooldown-->

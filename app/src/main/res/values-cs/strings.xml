@@ -45,6 +45,8 @@
     <string name="gesture_floating_preview_text">"Dynamický plovoucí náhled"</string>
     <string name="gesture_space_aware">"Frázové gesto"</string>
     <string name="gesture_space_aware_summary">Mezery mezi gesty zadáte přejetím po klávese mezerníku</string>
+    <string name="gesture_backspace_deletes_letter">Backspace po gestu smaže jedno písmeno</string>
+    <string name="gesture_backspace_deletes_letter_summary">Hned po slově napsaném tahem smaže backspace jen jeho poslední písmeno, ne celé slovo</string>
     <string name="subtype_en_GB">"Angličtina (Velká Británie)"</string>
     <string name="subtype_en_US">"Angličtina (USA)"</string>
     <string name="subtype_es_US">"Španělština (USA)"</string>
