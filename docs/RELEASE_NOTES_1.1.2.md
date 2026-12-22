@@ -1,1 +1,1 @@
-- Backspace right after a swiped word can delete just its last letter instead of the whole word: Settings > Gesture typing > "Backspace deletes one letter after a gesture". It is off by default, so nothing changes unless you turn it on.
+- Backspace right after a swiped word can delete just its last letter instead of the whole word: Settings > Glide typing > "Backspace deletes one letter after a gesture". It is off by default, so nothing changes unless you turn it on.
