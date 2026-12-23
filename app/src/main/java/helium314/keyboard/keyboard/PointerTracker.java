@@ -180,6 +180,8 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     private Key mFlickKey;
     @Nullable
     private PopupKeySpec mFlickSymbol;
+    // the stroke has kept the narrow shape of a flick so far, so gesture typing waits (FlickInput.stillPossible)
+    private boolean mFlickHoldsGesture;
     private static boolean sInKeySwipe = false;
 
     // Touchpad mode for cursor control
@@ -852,11 +854,13 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         if (symbol == null) return;
         mFlickKey = key;
         mFlickSymbol = symbol;
+        mFlickHoldsGesture = true;
     }
 
     private void clearFlick() {
         mFlickKey = null;
         mFlickSymbol = null;
+        mFlickHoldsGesture = false;
     }
 
     private void startKeySelectionByDraggingFinger(Key key) {
@@ -911,7 +915,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             return;
         }
         // a stroke that can still end as a flick does not start a gesture yet; its points are kept
-        if (!sInGesture && key != null && Character.isLetter(key.getCode()) && mFlickSymbol == null
+        if (!sInGesture && key != null && Character.isLetter(key.getCode()) && !mFlickHoldsGesture
                 && mBatchInputArbiter.mayStartBatchInput(this)) {
             sListener.resetMetaState(); // avoid metaState getting stuck, doesn't work with gesture typing anyway
             sInGesture = true;
@@ -1127,12 +1131,25 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
 
         if (mFlickSymbol != null) {
             final Key flickKey = mFlickKey;
-            if (oldKey == flickKey && FlickInput.stillPossible(x - mStartX, y - mStartY, flickKey.getWidth(), flickKey.getHeight())) {
-                // the key stays pressed and nothing is sent until the finger is lifted; the points still go to
-                // the gesture recognizer, so a swipe that leaves the flick shape later has its whole path
+            final int dx = x - mStartX;
+            final int dy = y - mStartY;
+            if (!FlickInput.stillPossible(dx, dy, flickKey.getWidth(), flickKey.getHeight())) {
+                mFlickHoldsGesture = false;
+            }
+            if (!sInGesture && oldKey == flickKey
+                    && FlickInput.roughlyDown(dx, dy, flickKey.getWidth(), flickKey.getHeight())) {
+                // the key stays pressed and nothing is sent until the finger is lifted: the stroke must not slide
+                // onto the key below. The points still go to the gesture recognizer, so a swipe that leaves the
+                // flick shape later has its whole path
                 final Key keyUnder = onMoveKey(x, y);
                 if (sGestureEnabler.shouldHandleGesture()) {
                     onGestureMoveEvent(x, y, eventTime, true, keyUnder);
+                    if (sInGesture) {
+                        clearFlick();
+                        mCurrentKey = null;
+                        setReleasedKeyGraphics(oldKey, true);
+                        return;
+                    }
                 }
                 if (keyUnder != flickKey || y - mStartY >= FlickInput.threshold(Settings.getValues().mFlickSensitivity, flickKey.getHeight())) {
                     sTimerProxy.cancelLongPressTimersOf(this);

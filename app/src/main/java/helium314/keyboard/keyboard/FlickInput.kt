@@ -12,10 +12,11 @@ import kotlin.math.min
  * Off by default (Settings > Preferences). [PointerTracker] asks these questions; the geometry is here so that it
  * can be tested without a touch screen.
  *
- * A flick is a stroke that starts on a character key with a hint, goes down by at least [threshold] and is let go
- * while it still has the shape of a flick ([stillPossible]): mostly downward, not much sideways, not longer than
- * [MAX_PULL] key heights. While a stroke can still become a flick, gesture typing waits; the moment it leaves that
- * shape (sideways, back up a lot, or too long) it is an ordinary swipe with every point since the finger went down.
+ * A flick is a stroke that starts on a character key with a hint and is let go at least [threshold] further down.
+ * While it has the shape of a clean flick ([stillPossible]: mostly downward, not much sideways, not longer than
+ * [MAX_PULL] key heights), gesture typing waits; the moment it leaves that shape it may become a swipe, with every
+ * point since the finger went down. Thumbs pull at an angle and overshoot, so a stroke that did not become a swipe
+ * is still a flick as long as it went [roughlyDown]; it never slides onto the key below.
  * A finger that pulls back up before letting go types the letter. Holding still until the long-press popup opens
  * gives the popup, as before; a pull past the threshold stops the long-press timer.
  */
@@ -32,6 +33,16 @@ object FlickInput {
     private const val SIDE_SLOP = 0.25f
     private const val SIDE_PER_PULL = 0.25f
     private const val SIDE_MAX = 0.4f
+    /**
+     * A pull shorter than this many key heights has not reached the key below, so it is hardly a swipe to it: it may
+     * go more to the side ([SHORT_SIDE_PER_PULL] of the pull, at most [SHORT_SIDE_MAX] key widths).
+     */
+    private const val SHORT_PULL = 0.85f
+    private const val SHORT_SIDE_PER_PULL = 0.5f
+    private const val SHORT_SIDE_MAX = 0.6f
+    /** The same for a stroke that is not a swipe: a bit further down, up to about 35 degrees off straight. */
+    private const val ROUGH_PULL = 1.8f
+    private const val ROUGH_SIDE_PER_PULL = 0.7f
     /** Upward jitter that is tolerated, in key heights. */
     private const val UP_SLOP = 0.25f
 
@@ -45,14 +56,24 @@ object FlickInput {
 
     /** The stroke, [dx] and [dy] pixels from where the finger went down (y grows downward), can still be a flick. */
     @JvmStatic
-    fun stillPossible(dx: Int, dy: Int, keyWidth: Int, keyHeight: Int): Boolean =
-        dy >= -UP_SLOP * keyHeight && dy <= MAX_PULL * keyHeight
-            && abs(dx) <= min(SIDE_SLOP * keyWidth + SIDE_PER_PULL * max(dy, 0), SIDE_MAX * keyWidth)
+    fun stillPossible(dx: Int, dy: Int, keyWidth: Int, keyHeight: Int): Boolean {
+        if (dy < -UP_SLOP * keyHeight || dy > MAX_PULL * keyHeight) return false
+        val short = dy < SHORT_PULL * keyHeight
+        val perPull = if (short) SHORT_SIDE_PER_PULL else SIDE_PER_PULL
+        val most = if (short) SHORT_SIDE_MAX else SIDE_MAX
+        return abs(dx) <= min(SIDE_SLOP * keyWidth + perPull * max(dy, 0), most * keyWidth)
+    }
 
-    /** Letting go at [dx], [dy] ends a flick. */
+    /** The stroke went down at a slant or a bit too far: not a clean flick, but nothing else either. */
+    @JvmStatic
+    fun roughlyDown(dx: Int, dy: Int, keyWidth: Int, keyHeight: Int): Boolean =
+        stillPossible(dx, dy, keyWidth, keyHeight)
+            || (dy > 0 && dy <= ROUGH_PULL * keyHeight && abs(dx) <= min(ROUGH_SIDE_PER_PULL * dy, keyWidth.toFloat()))
+
+    /** Letting go at [dx], [dy] ends a flick (unless the stroke has become a swipe). */
     @JvmStatic
     fun isFlick(dx: Int, dy: Int, keyWidth: Int, keyHeight: Int, sensitivity: Int): Boolean =
-        stillPossible(dx, dy, keyWidth, keyHeight) && dy >= threshold(sensitivity, keyHeight)
+        roughlyDown(dx, dy, keyWidth, keyHeight) && dy >= threshold(sensitivity, keyHeight)
 
     /**
      * What a flick on [key] types: the popup key that is drawn as the key's hint. Null for keys that don't take a

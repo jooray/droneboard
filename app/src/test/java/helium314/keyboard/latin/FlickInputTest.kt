@@ -124,8 +124,10 @@ class FlickInputTest {
         assertFalse(FlickInput.isFlick(0, -50, w, h, 5)) // up is not a flick
         assertFalse(FlickInput.isFlick(80, 50, w, h, 3)) // mostly sideways
         assertTrue(FlickInput.isFlick(20, 60, w, h, 3)) // a bit sideways is fine
-        assertFalse(FlickInput.isFlick(30, 100, w, h, 3)) // half a key to the side one row down: a swipe (o to k)
-        assertFalse(FlickInput.isFlick(0, 160, w, h, 3)) // longer than a flick: a swipe
+        assertFalse(FlickInput.stillPossible(30, 100, w, h)) // half a key to the side one row down: may be a swipe (o to k)
+        assertTrue(FlickInput.isFlick(30, 100, w, h, 3)) // a slanted flick when it did not become one
+        assertFalse(FlickInput.stillPossible(0, 160, w, h)) // longer than a clean flick: may be a swipe
+        assertFalse(FlickInput.isFlick(0, 190, w, h, 3))
         assertTrue(FlickInput.stillPossible(5, -10, w, h)) // jitter right after the touch
         assertFalse(FlickInput.stillPossible(0, -40, w, h))
     }
@@ -252,6 +254,36 @@ class FlickInputTest {
             assertTrue(inGesture, "$from$to")
             assertFalse(typed.contains(a.hintLabel!!), "$from$to typed ${a.hintLabel}")
         }
+    }
+
+    /**
+     * Thumbs pull down at an angle and overshoot. Such a stroke that did not become a gesture still means the symbol
+     * of the key it started on, never the letter of the key it happened to end on (issue #15).
+     */
+    @Test fun slantedFlickDoesNotTypeTheKeyBelow() {
+        for (gesture in listOf(true, false)) for ((down, side) in listOf(0.6f to 0.45f, 0.8f to -0.5f, 1.0f to 0.6f, 1.7f to 0f)) {
+            start(flick = true, gesture = gesture)
+            latinIME.mInputLogic.startInput("", Settings.getValues(), false)
+            val t = key('t'.code)
+            var inGesture = false
+            stroke(*(0..12).map { below(t, down * it / 12, side * it / 12) }.toTypedArray()) {
+                inGesture = latinIME.mInputLogic.isInBatchInput
+            }
+            // one that has not reached the key below is a flick with gesture typing on, too
+            if (down < 0.85f || !gesture) assertFalse(inGesture, "gesture typing $gesture, down $down, sideways $side")
+            if (!inGesture) assertEquals("5", typed, "gesture typing $gesture, down $down, sideways $side")
+        }
+    }
+
+    /** The same right after another key: the fast-typing workaround must not split the stroke into two taps. */
+    @Test fun slantedFlickWhileTypingFast() {
+        start(flick = true, gesture = false)
+        val t = key('t'.code)
+        val e = key('e'.code)
+        stroke(center(e))
+        time -= 4_900
+        stroke(center(t), below(t, 0.3f, 0.2f), below(t, 0.6f, 0.4f), below(t, 0.8f, 0.5f))
+        assertEquals("e5", typed)
     }
 
     @Test fun noFlickWhenHintsAreHidden() {
