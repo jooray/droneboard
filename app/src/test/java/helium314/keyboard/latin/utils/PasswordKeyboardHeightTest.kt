@@ -53,6 +53,12 @@ class PasswordKeyboardHeightTest {
         val (boardPassword, keyPassword) = heights(password)
         assertTrue(kotlin.math.abs(keyPassword - keyText) <= 2, "text $keyText password $keyPassword")
         assertTrue(boardPassword > boardText)
+        // emoji and clipboard take the keyboard's place: opening them must not change the height
+        val settings = Settings.getValues()
+        assertEquals(
+            ResourceUtils.getKeyboardHeight(latinIME.resources, settings, password),
+            ResourceUtils.getSecondaryKeyboardHeight(latinIME.resources, settings)
+        )
     }
 
     @Config(qualifiers = "w923dp-h411dp-land-420dpi")

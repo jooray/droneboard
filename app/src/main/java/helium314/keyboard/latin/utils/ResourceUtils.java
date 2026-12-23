@@ -65,7 +65,7 @@ public final class ResourceUtils {
     }
 
     public static int getSecondaryKeyboardHeight(final Resources res, final SettingsValues settingsValues) {
-        final int keyboardHeight = getKeyboardHeight(res, settingsValues);
+        final int keyboardHeight = getKeyboardHeight(res, settingsValues, settingsValues.mInputAttributes.mInputType);
         if (settingsValues.mToolbarMode == ToolbarMode.HIDDEN && ! settingsValues.mToolbarHidingGlobal) {
             // Small adjustment to match the height of the main keyboard which has a hidden strip container.
             return keyboardHeight - (int) res.getDimension(R.dimen.config_suggestions_strip_height);
