@@ -1745,7 +1745,9 @@ public class LatinIME extends InputMethodService implements
     // todo: see also the comment for clearNavigationBarColor
     private void setNavigationBarColor() {
         final SettingsValues settingsValues = mSettings.getCurrent();
-        if (!settingsValues.mCustomNavBarColor)
+        // Android 15+ always shows the keyboard's own background behind the navigation bar, whatever the setting says,
+        // so the icons must match it there
+        if (!settingsValues.mCustomNavBarColor && Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM)
             return;
         final int color = settingsValues.mColors.get(ColorType.NAVIGATION_BAR);
         final Window window = getWindow().getWindow();
@@ -1765,7 +1767,7 @@ public class LatinIME extends InputMethodService implements
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
             return;
-        if (ColorUtilKt.isBrightColor(color)) {
+        if (ColorUtilKt.needsDarkIcons(color)) {
             view.setSystemUiVisibility(mOriginalNavBarFlags | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         } else {
             view.setSystemUiVisibility(mOriginalNavBarFlags & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
