@@ -42,7 +42,7 @@ X["en"] = dict(
         ]),
         ("typing", [
             ("long-press for accents and symbols",
-             "Hold a key to get more characters, such as accented letters and symbols, and slide to the one you want. The small characters in the corner of a key show what waits under a long press. They are on by default: <strong>Settings → Preferences → Show key hints</strong>."),
+             "Hold a key to get more characters, such as accented letters and symbols, and slide to the one you want. The small characters in the corner of a key show what waits under a long press. They are on by default: <strong>Settings → Preferences → Show key hints</strong>. With <strong>Flick down for symbols</strong> switched on in the same place, a quick pull down types the corner symbol without the wait."),
             ("swipe over the letters",
              "Slide through the letters of a word without lifting your finger, then lift. Droneboard types the word and adds the space. It is on by default (<strong>Settings → Gesture Typing</strong>). <strong>Swipe search width</strong> on the same screen trades speed for accuracy; 200 is the recommended value."),
             ("mix languages without switching",
@@ -88,7 +88,7 @@ X["sk"] = dict(
         ]),
         ("písanie", [
             ("podržaním klávesu získate diakritiku a symboly",
-             "Podržte kláves a zobrazia sa ďalšie znaky, napríklad písmená s diakritikou a symboly. Prstom prejdite na ten, ktorý chcete. Malé znaky v rohu klávesu ukazujú, čo sa skrýva pod dlhým stlačením. Sú predvolene zapnuté: <strong>Nastavenia → Predvoľby → Zobraziť nápovedu na klávesoch</strong>."),
+             "Podržte kláves a zobrazia sa ďalšie znaky, napríklad písmená s diakritikou a symboly. Prstom prejdite na ten, ktorý chcete. Malé znaky v rohu klávesu ukazujú, čo sa skrýva pod dlhým stlačením. Sú predvolene zapnuté: <strong>Nastavenia → Predvoľby → Zobraziť nápovedu na klávesoch</strong>. Keď si tam zapnete aj <strong>Symboly potiahnutím nadol</strong>, symbol z rohu napíšete rýchlym potiahnutím klávesu nadol, bez čakania."),
             ("píšte potiahnutím po písmenách",
              "Prejdite prstom po písmenách slova a nezdvíhajte ho, až na konci. Droneboard slovo napíše a doplní medzeru. Je to predvolene zapnuté (<strong>Nastavenia → Písanie gestami</strong>). <strong>Šírka hľadania pri písaní potiahnutím</strong> na tej istej obrazovke vyvažuje rýchlosť a presnosť, odporúčaná hodnota je 200."),
             ("miešajte jazyky bez prepínania",
@@ -134,7 +134,7 @@ X["cs"] = dict(
         ]),
         ("psaní", [
             ("podržením klávesy získáte diakritiku a symboly",
-             "Podržte klávesu a objeví se další znaky, třeba písmena s diakritikou a symboly. Prstem přejeďte na ten, který chcete. Malé znaky v rohu klávesy ukazují, co se pod dlouhým stiskem skrývá. Jsou ve výchozím nastavení zapnuté: <strong>Nastavení → Předvolby → Nápověda kláves</strong>."),
+             "Podržte klávesu a objeví se další znaky, třeba písmena s diakritikou a symboly. Prstem přejeďte na ten, který chcete. Malé znaky v rohu klávesy ukazují, co se pod dlouhým stiskem skrývá. Jsou ve výchozím nastavení zapnuté: <strong>Nastavení → Předvolby → Nápověda kláves</strong>. Když si tam zapnete i <strong>Symboly tažením dolů</strong>, symbol z rohu napíšete rychlým tažením klávesy dolů, bez čekání."),
             ("pište tažením po písmenech",
              "Přejeďte prstem po písmenech slova a zvedněte ho až na konci. Droneboard slovo napíše a doplní mezeru. Je to ve výchozím nastavení zapnuté (<strong>Nastavení → Psaní gesty</strong>). <strong>Šířka hledání při psaní tažením</strong> na stejné obrazovce vyvažuje rychlost a přesnost, doporučená hodnota je 200."),
             ("míchejte jazyky bez přepínání",
@@ -180,7 +180,7 @@ X["de"] = dict(
         ]),
         ("tippen", [
             ("lange drücken für akzente und symbole",
-             "Halten Sie eine Taste gedrückt, dann erscheinen weitere Zeichen wie Buchstaben mit Akzent und Symbole. Fahren Sie zum gewünschten. Die kleinen Zeichen an der Tastenecke zeigen, was unter dem langen Druck steckt. Sie sind standardmäßig an: <strong>Einstellungen → Optionen → Tastenhinweise anzeigen</strong>."),
+             "Halten Sie eine Taste gedrückt, dann erscheinen weitere Zeichen wie Buchstaben mit Akzent und Symbole. Fahren Sie zum gewünschten. Die kleinen Zeichen an der Tastenecke zeigen, was unter dem langen Druck steckt. Sie sind standardmäßig an: <strong>Einstellungen → Optionen → Tastenhinweise anzeigen</strong>. Wenn Sie dort auch <strong>Nach unten ziehen für Symbole</strong> einschalten, tippt ein kurzer Zug nach unten das Symbol aus der Ecke, ganz ohne Warten."),
             ("über die buchstaben wischen",
              "Fahren Sie über die Buchstaben eines Wortes, ohne abzusetzen, und heben Sie erst am Ende den Finger. Droneboard tippt das Wort und setzt das Leerzeichen. Das ist standardmäßig an (<strong>Einstellungen → Gesten-Tippen</strong>). Die <strong>Suchbreite beim Wischen</strong> auf derselben Seite wägt Tempo gegen Treffsicherheit ab; empfohlen sind 200."),
             ("sprachen mischen, ohne umzuschalten",
@@ -226,7 +226,7 @@ X["es"] = dict(
         ]),
         ("escribir", [
             ("mantén una tecla para acentos y símbolos",
-             "Mantén pulsada una tecla y aparecen más caracteres, como letras con acento y símbolos. Desliza hasta el que quieras. Los caracteres pequeños de la esquina de la tecla muestran lo que hay bajo la pulsación larga. Vienen activados de serie: <strong>Ajustes → Preferencias → Mostrar símbolos en las teclas</strong>."),
+             "Mantén pulsada una tecla y aparecen más caracteres, como letras con acento y símbolos. Desliza hasta el que quieras. Los caracteres pequeños de la esquina de la tecla muestran lo que hay bajo la pulsación larga. Vienen activados de serie: <strong>Ajustes → Preferencias → Mostrar símbolos en las teclas</strong>. Si ahí activas también <strong>Deslizar hacia abajo para símbolos</strong>, un tirón rápido hacia abajo escribe el símbolo de la esquina sin esperar."),
             ("escribe deslizando por las letras",
              "Pasa el dedo por las letras de una palabra y levántalo solo al final. Droneboard escribe la palabra y añade el espacio. Viene activado de serie (<strong>Ajustes → Escritura gestual</strong>). La <strong>Amplitud de búsqueda del gesto</strong>, en la misma pantalla, equilibra velocidad y acierto; el valor recomendado es 200."),
             ("mezcla idiomas sin cambiar",

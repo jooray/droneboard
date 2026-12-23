@@ -89,7 +89,7 @@ T["en"] = dict(
     priv=[
         "No <code>INTERNET</code> permission, no analytics, no crash reports.",
         "It downloads nothing. Extra dictionaries are imported from a file.",
-        "Dictation audio goes to Offline Speech to Text on the same phone and nowhere else.",
+        "Dictation audio goes to Offline Speech to Text on the same phone. If you choose another speech recognition app, it goes to that one instead.",
         "Contacts in suggestions are optional and off by default.",
     ],
     check="<strong>Check it yourself:</strong> Settings → Apps → Droneboard → Permissions. Network access isn’t on the list.",
@@ -128,7 +128,7 @@ T["en"] = dict(
         ("emoji data", "Unicode CLDR annotations and Signal’s emoji search data, via aosp-dictionaries."),
         ("type", "PT Sans by ParaType, SIL Open Font License."),
     ],
-    runout="Droneboard 1.0 · GPL-3.0 · built with AI assistance; contributions welcome",
+    runout="Droneboard · GPL-3.0 · built with AI assistance; contributions welcome",
 )
 
 T["sk"] = dict(
@@ -180,7 +180,7 @@ T["sk"] = dict(
     priv=[
         "Žiadne oprávnenie <code>INTERNET</code>, žiadna analytika, žiadne hlásenia o pádoch.",
         "Nič nesťahuje. Ďalšie slovníky sa importujú zo súboru.",
-        "Zvuk z diktovania ide do Offline Speech to Text v tom istom telefóne a nikam inam.",
+        "Zvuk z diktovania ide do Offline Speech to Text v tom istom telefóne. Ak si vyberiete inú aplikáciu na rozpoznávanie reči, dostane ho tá.",
         "Kontakty v návrhoch sú voliteľné a predvolene vypnuté.",
     ],
     check="<strong>Overte si to sami:</strong> Nastavenia → Aplikácie → Droneboard → Povolenia. Prístup k sieti tam nenájdete.",
@@ -219,7 +219,7 @@ T["sk"] = dict(
         ("údaje o emoji", "Anotácie Unicode CLDR a dáta Signalu na hľadanie emoji, cez aosp-dictionaries."),
         ("písmo", "PT Sans od ParaType, SIL Open Font License."),
     ],
-    runout="Droneboard 1.0 · GPL-3.0 · vyvíjané s pomocou AI, príspevky vítané",
+    runout="Droneboard · GPL-3.0 · vyvíjané s pomocou AI, príspevky vítané",
 )
 
 T["cs"] = dict(
@@ -271,7 +271,7 @@ T["cs"] = dict(
     priv=[
         "Žádné oprávnění <code>INTERNET</code>, žádná analytika, žádná hlášení o pádech.",
         "Nic nestahuje. Další slovníky se importují ze souboru.",
-        "Zvuk z diktování jde do Offline Speech to Text ve stejném telefonu a nikam jinam.",
+        "Zvuk z diktování jde do Offline Speech to Text ve stejném telefonu. Pokud si vyberete jinou aplikaci pro rozpoznávání řeči, dostane ho ta.",
         "Kontakty v návrzích jsou volitelné a ve výchozím stavu vypnuté.",
     ],
     check="<strong>Ověřte si to sami:</strong> Nastavení → Aplikace → Droneboard → Oprávnění. Přístup k síti tam nenajdete.",
@@ -310,7 +310,7 @@ T["cs"] = dict(
         ("data emoji", "Anotace Unicode CLDR a data Signalu pro hledání emoji, přes aosp-dictionaries."),
         ("písmo", "PT Sans od ParaType, SIL Open Font License."),
     ],
-    runout="Droneboard 1.0 · GPL-3.0 · vyvíjeno s pomocí AI, příspěvky vítány",
+    runout="Droneboard · GPL-3.0 · vyvíjeno s pomocí AI, příspěvky vítány",
 )
 
 T["de"] = dict(
@@ -362,7 +362,7 @@ T["de"] = dict(
     priv=[
         "Keine <code>INTERNET</code>-Berechtigung, keine Analyse, keine Absturzberichte.",
         "Sie lädt nichts herunter. Zusätzliche Wörterbücher werden aus einer Datei importiert.",
-        "Der Ton beim Diktieren geht an Offline Speech to Text auf demselben Telefon und sonst nirgendwohin.",
+        "Der Ton beim Diktieren geht an Offline Speech to Text auf demselben Telefon. Wenn Sie eine andere Spracherkennungs-App wählen, bekommt ihn stattdessen diese.",
         "Kontakte in den Vorschlägen sind optional und standardmäßig aus.",
     ],
     check="<strong>Prüfen Sie es selbst:</strong> Einstellungen → Apps → Droneboard → Berechtigungen. Netzwerkzugriff steht dort nicht.",
@@ -401,7 +401,7 @@ T["de"] = dict(
         ("emoji-daten", "Unicode-CLDR-Annotationen und Signals Daten zur Emoji-Suche, über aosp-dictionaries."),
         ("schrift", "PT Sans von ParaType, SIL Open Font License."),
     ],
-    runout="Droneboard 1.0 · GPL-3.0 · mit KI-Unterstützung gebaut; Beiträge willkommen",
+    runout="Droneboard · GPL-3.0 · mit KI-Unterstützung gebaut; Beiträge willkommen",
 )
 
 T["es"] = dict(
@@ -453,7 +453,7 @@ T["es"] = dict(
     priv=[
         "Sin permiso <code>INTERNET</code>, sin analíticas, sin informes de fallos.",
         "No descarga nada. Los diccionarios adicionales se importan desde un archivo.",
-        "El audio del dictado va a Offline Speech to Text en el mismo teléfono y a ningún otro sitio.",
+        "El audio del dictado va a Offline Speech to Text en el mismo teléfono. Si eliges otra aplicación de reconocimiento de voz, lo recibe esa en su lugar.",
         "Los contactos en las sugerencias son opcionales y vienen desactivados.",
     ],
     check="<strong>Compruébalo tú:</strong> Ajustes → Aplicaciones → Droneboard → Permisos. El acceso a la red no aparece.",
@@ -492,7 +492,7 @@ T["es"] = dict(
         ("datos de emoji", "Anotaciones de Unicode CLDR y datos de búsqueda de emoji de Signal, a través de aosp-dictionaries."),
         ("tipografía", "PT Sans de ParaType, SIL Open Font License."),
     ],
-    runout="Droneboard 1.0 · GPL-3.0 · hecho con ayuda de IA; las contribuciones son bienvenidas",
+    runout="Droneboard · GPL-3.0 · hecho con ayuda de IA; las contribuciones son bienvenidas",
 )
 
 # small, single-stroke icons (24px grid, 1.6 stroke) used inside the illustrated keyboard and the cue

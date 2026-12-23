@@ -27,7 +27,7 @@ D["en"] = dict(
         "Long dictation is split into pieces under a minute each, so you can keep talking past the one-minute mark.",
         "Offline Speech to Text transcribes each piece on the phone, and the text appears in the field you were typing in.",
     ],
-    stays="The audio never leaves the phone. Droneboard has no <code>INTERNET</code> permission, and Offline Speech to Text transcribes on the device.",
+    stays="The audio never leaves the phone. Droneboard has no <code>INTERNET</code> permission, and Offline Speech to Text transcribes on the device. You can choose another app under <strong>Speech recognition app</strong> in the dictation settings; that app then gets the recording, and it decides what happens to it.",
     setup_h="set it up",
     steps=[
         f"Install <a href=\"{OSTT}\">Offline Speech to Text from Zapstore</a>.",
@@ -59,7 +59,7 @@ D["sk"] = dict(
         "Dlhé diktovanie rozdelí na kúsky kratšie ako minúta, takže môžete hovoriť aj dlhšie.",
         "Offline Speech to Text každý kúsok prepíše v telefóne a text sa objaví v poli, kde ste písali.",
     ],
-    stays="Zvuk z telefónu neodchádza. Droneboard nemá oprávnenie <code>INTERNET</code> a Offline Speech to Text prepisuje priamo v zariadení.",
+    stays="Zvuk z telefónu neodchádza. Droneboard nemá oprávnenie <code>INTERNET</code> a Offline Speech to Text prepisuje priamo v zariadení. V nastaveniach diktovania si môžete v položke <strong>Aplikácia na rozpoznávanie reči</strong> vybrať inú. Nahrávku potom dostane ona a čo s ňou urobí, závisí od nej.",
     setup_h="inštalácia",
     steps=[
         f"Nainštalujte si <a href=\"{OSTT}\">Offline Speech to Text zo Zapstore</a>.",
@@ -91,7 +91,7 @@ D["cs"] = dict(
         "Dlouhé diktování rozdělí na kousky kratší než minuta, takže můžete mluvit i déle.",
         "Offline Speech to Text každý kousek přepíše v telefonu a text se objeví v poli, kde jste psali.",
     ],
-    stays="Zvuk z telefonu neodchází. Droneboard nemá oprávnění <code>INTERNET</code> a Offline Speech to Text přepisuje přímo v zařízení.",
+    stays="Zvuk z telefonu neodchází. Droneboard nemá oprávnění <code>INTERNET</code> a Offline Speech to Text přepisuje přímo v zařízení. V nastavení diktování si můžete v položce <strong>Aplikace pro rozpoznávání řeči</strong> vybrat jinou. Nahrávku pak dostane ona a co s ní udělá, záleží na ní.",
     setup_h="instalace",
     steps=[
         f"Nainstalujte si <a href=\"{OSTT}\">Offline Speech to Text ze Zapstore</a>.",
@@ -123,7 +123,7 @@ D["de"] = dict(
         "Lange Diktate teilt sie in Stücke unter einer Minute, Sie können also auch länger am Stück sprechen.",
         "Offline Speech to Text schreibt jedes Stück auf dem Smartphone mit, und der Text erscheint in dem Feld, in dem Sie getippt haben.",
     ],
-    stays="Der Ton verlässt das Smartphone nicht. Droneboard hat keine <code>INTERNET</code>-Berechtigung, und Offline Speech to Text arbeitet direkt auf dem Gerät.",
+    stays="Der Ton verlässt das Smartphone nicht. Droneboard hat keine <code>INTERNET</code>-Berechtigung, und Offline Speech to Text arbeitet direkt auf dem Gerät. In den Diktateinstellungen können Sie unter <strong>Spracherkennungs-App</strong> eine andere wählen. Dann bekommt diese App die Aufnahme und entscheidet, was damit geschieht.",
     setup_h="einrichten",
     steps=[
         f"Installieren Sie <a href=\"{OSTT}\">Offline Speech to Text über Zapstore</a>.",
@@ -155,7 +155,7 @@ D["es"] = dict(
         "Los dictados largos se dividen en trozos de menos de un minuto, así que puedes hablar más de un minuto seguido.",
         "Offline Speech to Text transcribe cada trozo en el teléfono y el texto aparece en el campo donde estabas escribiendo.",
     ],
-    stays="El audio no sale del teléfono. Droneboard no tiene permiso <code>INTERNET</code> y Offline Speech to Text transcribe en el propio dispositivo.",
+    stays="El audio no sale del teléfono. Droneboard no tiene permiso <code>INTERNET</code> y Offline Speech to Text transcribe en el propio dispositivo. En los ajustes de dictado puedes elegir otra en <strong>Aplicación de reconocimiento de voz</strong>; entonces la grabación la recibe esa aplicación, y de ella depende lo que haga con ella.",
     setup_h="instalación",
     steps=[
         f"Instala <a href=\"{OSTT}\">Offline Speech to Text desde Zapstore</a>.",
