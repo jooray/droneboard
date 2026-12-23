@@ -13,12 +13,14 @@ import android.content.res.TypedArray;
 import android.graphics.Insets;
 import android.graphics.Rect;
 import android.os.Build;
+import android.text.InputType;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.WindowMetrics;
 
+import helium314.keyboard.keyboard.internal.KeyboardParams;
 import helium314.keyboard.latin.R;
 import helium314.keyboard.latin.settings.SettingsValues;
 
@@ -77,6 +79,23 @@ public final class ResourceUtils {
         }
         int defaultKeyboardHeight = getDefaultKeyboardHeight(res, settingsValues.mShowsNumberRow);
         return (int)(defaultKeyboardHeight * settingsValues.mKeyboardHeightScale);
+    }
+
+    /**
+     * Height of the main keyboard for a field of [inputType]. The number row that only password fields get comes on
+     * top of the height the user chose: squeezed into it, every key would be a fifth lower than in other fields.
+     * Where that would take too much of the screen (landscape) the keyboard grows only as far as there is room.
+     */
+    public static int getKeyboardHeight(final Resources res, final SettingsValues settingsValues, final int inputType) {
+        final int height = getKeyboardHeight(res, settingsValues);
+        if (settingsValues.mIsFloatingKeyboard || settingsValues.mShowsNumberRow || !settingsValues.mShowsNumberRowForPasswords
+                || (inputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT // PINs get the number pad
+                || !InputTypeUtils.isAnyPasswordInputType(inputType))
+            return height;
+        final int screenHeight = res.getDisplayMetrics().heightPixels;
+        final int maxHeight = (int) res.getFraction(R.fraction.config_max_keyboard_height, screenHeight, screenHeight);
+        final int rows = KeyboardParams.DEFAULT_KEYBOARD_ROWS;
+        return Math.max(height, Math.min(height * (rows + 1) / rows, maxHeight));
     }
 
     public static int getDefaultKeyboardHeight(final Resources res, final boolean showsNumberRow) {

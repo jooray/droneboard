@@ -268,7 +268,7 @@ class KeyboardSwitcher private constructor() {
     ) {
         val builder = KeyboardLayoutSet.Builder(themeContext, editorInfo, settingsValues)
         val keyboardWidth = ResourceUtils.getKeyboardWidth(themeContext, settingsValues)
-        val keyboardHeight = ResourceUtils.getKeyboardHeight(themeContext.resources, settingsValues)
+        val keyboardHeight = ResourceUtils.getKeyboardHeight(themeContext.resources, settingsValues, editorInfo?.inputType ?: 0)
         keyboardLayoutSet = builder.setKeyboardGeometry(keyboardWidth, keyboardHeight)
             .setSubtype(richImm.currentSubtype)
             .setInternalAction(internalAction)
