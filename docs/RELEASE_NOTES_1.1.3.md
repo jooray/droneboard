@@ -1,0 +1,3 @@
+- Flick down for symbols is more forgiving: a pull that goes a bit sideways or a bit too far types the symbol, and no longer the key below.
+- Keys in password fields keep their normal size. The number row there now adds its own height instead of squeezing the others.
+- The hide and switch-keyboard icons under the keyboard are dark on a light keyboard, whichever style or navigation bar setting you use (Android 15 and newer).
