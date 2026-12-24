@@ -98,7 +98,7 @@ One family, PT Sans (ParaType, OFL), self-hosted in latin and latin-ext subsets 
 - **Headline** (400, clamp(1.6rem, 2.6vw, 2.3rem), 1.15): section heads, lowercase.
 - **Title** (400, 1.15rem, 1.3): track titles and the install line.
 - **Body** (400, 1.0625rem, 1.6): copy, max ~62ch.
-- **Label** (400, 0.95rem, 0.08em, lowercase): sleeve-side markers (“side a — today”) and table heads.
+- **Label** (400, 0.95rem, 0.08em, lowercase): sleeve-side markers (“side a: today”) and table heads.
 
 ### Named Rules
 - **Tabular Numerals Rule.** Track numbers, step numbers, stats and dates use tabular figures.

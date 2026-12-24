@@ -57,7 +57,7 @@ T["en"] = dict(
     cue="more features & details",
     feat_h="what it does today",
     feat_p="The keyboard you already know, with the parts that usually live in someone’s cloud rebuilt to stay on your phone. It is ready for everyday typing, in more than one language at once.",
-    side_a="side a — today",
+    side_a="side a: today",
     feats=[
         ("multilingual swipe",
          "Swipe in several languages in the same sentence without touching a language key. Today that means Czech, Slovak, English, German, Spanish, Dutch and Hungarian, plus Slovak and Czech without diacritics. FUTO Swipe reads the gesture; our decoder adds the accents and lets the previous word choose between candidates."),
@@ -74,7 +74,7 @@ T["en"] = dict(
         ("HeliBoard underneath",
          "Clipboard history, one-handed and split layouts, themes, custom layouts and physical keyboards all come from HeliBoard."),
     ],
-    side_b="side b — coming",
+    side_b="side b: coming",
     coming=[
         "More languages, each with its own swipe dictionary and predictions",
         "A “fix sentence” button backed by a small model on the phone",
@@ -87,7 +87,7 @@ T["en"] = dict(
     priv_h="nothing leaves your phone",
     priv_p="Droneboard can’t reach the internet because Android never gave it permission to.",
     priv=[
-        "No <code>INTERNET</code> permission, no analytics, no crash reports.",
+        "It has no <code>INTERNET</code> permission, so it can’t send analytics or crash reports.",
         "It downloads nothing. Extra dictionaries are imported from a file.",
         "Dictation audio goes to Offline Speech to Text on the same phone. If you choose another speech recognition app, it goes to that one instead.",
         "Contacts in suggestions are optional and off by default.",
@@ -100,7 +100,7 @@ T["en"] = dict(
         ("Czech gesture set, Droneboard with its own Czech dictionary", "78.6", "92.6", True),
         ("A real phone, 106 prompted Slovak and English words", "82.1", "94.3", True),
     ],
-    num_cap="Top-1: the right word comes first. Top-3: it is among the first three. Measured on the open “Sink-or-Swipe” gesture set and one person’s recordings; a direction, not a promise.",
+    num_cap="Top-1: the right word comes first. Top-3: it is among the first three. Measured on the open “Sink-or-Swipe” gesture set and one person’s recordings, so treat the numbers as a rough guide.",
     inst_h="install",
     inst_p="Zapstore is the easiest way: signed releases and updates from one app, no account.",
     steps=[
@@ -148,12 +148,12 @@ T["sk"] = dict(
     cue="ďalšie funkcie a podrobnosti",
     feat_h="čo vie už dnes",
     feat_p="Klávesnica, na ktorú ste zvyknutí. Časti, ktoré inde bežia v cudzom cloude, tu ostávajú v telefóne. Je pripravená na každodenné písanie, aj vo viacerých jazykoch naraz.",
-    side_a="strana a — dnes",
+    side_a="strana a: dnes",
     feats=[
         ("viacjazyčné písanie potiahnutím",
          "V jednej vete potiahnete slová v niekoľkých jazykoch a jazyk neprepínate. Dnes je to slovenčina, čeština, angličtina, nemčina, španielčina, holandčina a maďarčina a k tomu slovenčina a čeština bez diakritiky. Gesto číta FUTO Swipe, náš dekodér doplní diakritiku a podľa predchádzajúceho slova vyberie správneho kandidáta."),
         ("ďalšie slovo odhadne telefón",
-         "Malá neurónová sieť odhadne ďalšie slovo podľa toho, čo ste už napísali. Beží v telefóne, nie je žiadny server, kam by sa čokoľvek posielalo."),
+         "Malá neurónová sieť odhadne ďalšie slovo podľa toho, čo ste už napísali. Beží priamo v telefóne a na žiadny server nič neposiela."),
         ("diktovanie bez opustenia klávesnice",
          "Ťuknite na mikrofón na konci pruhu s návrhmi a hovorte. Klávesnica si zvuk nahrá sama, z telefónu, Bluetooth slúchadiel, LE Audio slúchadiel aj z načúvacích pomôcok, a Offline Speech to Text ho prepíše priamo v zariadení. Dlhé diktovanie pokračuje aj po minúte."),
         ("ako Gboard",
@@ -162,10 +162,10 @@ T["sk"] = dict(
          "Napíšte do vyhľadávania emoji „aketa“ a nájde sa raketa. Počas písania sa v pruhu ukáže aj zodpovedajúce emoji."),
         ("medzerník ako touchpad",
          "Podržte medzerník a posúvajte kurzor. Ak chcete, môže namiesto toho prepínať jazyk."),
-        ("pod kapotou HeliBoard",
+        ("základ z HeliBoardu",
          "História schránky, rozloženie na jednu ruku aj rozdelené, motívy, vlastné rozloženia a fyzické klávesnice prišli z HeliBoardu."),
     ],
-    side_b="strana b — pripravujeme",
+    side_b="strana b: pripravujeme",
     coming=[
         "Ďalšie jazyky, každý s vlastným slovníkom na písanie potiahnutím a s predikciami",
         "Tlačidlo „oprav vetu“, za ktorým je malý model priamo v telefóne",
@@ -178,7 +178,7 @@ T["sk"] = dict(
     priv_h="z telefónu nič neodchádza",
     priv_p="Droneboard sa na internet nedostane, lebo mu to Android nikdy nepovolil.",
     priv=[
-        "Žiadne oprávnenie <code>INTERNET</code>, žiadna analytika, žiadne hlásenia o pádoch.",
+        "Nemá oprávnenie <code>INTERNET</code>, takže nemôže posielať analytiku ani hlásenia o pádoch.",
         "Nič nesťahuje. Ďalšie slovníky sa importujú zo súboru.",
         "Zvuk z diktovania ide do Offline Speech to Text v tom istom telefóne. Ak si vyberiete inú aplikáciu na rozpoznávanie reči, dostane ho tá.",
         "Kontakty v návrhoch sú voliteľné a predvolene vypnuté.",
@@ -191,7 +191,7 @@ T["sk"] = dict(
         ("Sada českých gest, Droneboard s vlastným českým slovníkom", "78,6", "92,6", True),
         ("Skutočný telefón, 106 zadaných slovenských a anglických slov", "82,1", "94,3", True),
     ],
-    num_cap="Top-1: správne slovo je prvé. Top-3: je medzi prvými tromi. Merané na otvorenej sade gest „Sink-or-Swipe“ a na nahrávkach jedného človeka. Berte to ako smer, nie ako sľub.",
+    num_cap="Top-1: správne slovo je prvé. Top-3: je medzi prvými tromi. Merané na otvorenej sade gest „Sink-or-Swipe“ a na nahrávkach jedného človeka. Čísla sú preto len orientačné.",
     inst_h="inštalácia",
     inst_p="Najjednoduchšie je to cez Zapstore: podpísané verzie a aktualizácie v jednej aplikácii, bez účtu.",
     steps=[
@@ -239,12 +239,12 @@ T["cs"] = dict(
     cue="další funkce a podrobnosti",
     feat_h="co umí už dnes",
     feat_p="Klávesnice, na kterou jste zvyklí. Části, které jinde běží v cizím cloudu, tady zůstávají v telefonu. Je připravená na každodenní psaní, i ve více jazycích najednou.",
-    side_a="strana a — dnes",
+    side_a="strana a: dnes",
     feats=[
         ("vícejazyčné psaní tažením",
          "V jedné větě přejedete slova v několika jazycích a jazyk nepřepínáte. Dnes je to čeština, slovenština, angličtina, němčina, španělština, nizozemština a maďarština a k tomu čeština a slovenština bez diakritiky. Gesto čte FUTO Swipe, náš dekodér doplní diakritiku a podle předchozího slova vybere správného kandidáta."),
         ("další slovo odhadne telefon",
-         "Malá neuronová síť odhadne další slovo podle toho, co jste už napsali. Běží v telefonu, žádný server, kam by se cokoli posílalo, neexistuje."),
+         "Malá neuronová síť odhadne další slovo podle toho, co jste už napsali. Běží přímo v telefonu a na žádný server nic neposílá."),
         ("diktování, aniž byste opustili klávesnici",
          "Klepněte na mikrofon na konci pruhu s návrhy a mluvte. Klávesnice si zvuk nahraje sama, z telefonu, Bluetooth sluchátek, LE Audio sluchátek i z naslouchadel, a Offline Speech to Text ho přepíše přímo v zařízení. Dlouhé diktování pokračuje i po minutě."),
         ("jako Gboard",
@@ -253,10 +253,10 @@ T["cs"] = dict(
          "Napište do hledání emoji „aketa“ a najde se raketa. Při psaní se v pruhu objeví i odpovídající emoji."),
         ("mezerník jako touchpad",
          "Podržte mezerník a posouvejte kurzor. Když chcete, může místo toho přepínat jazyk."),
-        ("pod kapotou HeliBoard",
+        ("základ z HeliBoardu",
          "Historie schránky, rozložení pro jednu ruku i rozdělené, motivy, vlastní rozložení a fyzické klávesnice přišly z HeliBoardu."),
     ],
-    side_b="strana b — připravujeme",
+    side_b="strana b: připravujeme",
     coming=[
         "Další jazyky, každý s vlastním slovníkem pro psaní tažením a s předpovědí slov",
         "Tlačítko „oprav větu“, za kterým je malý model přímo v telefonu",
@@ -269,7 +269,7 @@ T["cs"] = dict(
     priv_h="z telefonu nic neodchází",
     priv_p="Droneboard se na internet nedostane, protože mu to Android nikdy nepovolil.",
     priv=[
-        "Žádné oprávnění <code>INTERNET</code>, žádná analytika, žádná hlášení o pádech.",
+        "Nemá oprávnění <code>INTERNET</code>, takže nemůže posílat analytiku ani hlášení o pádech.",
         "Nic nestahuje. Další slovníky se importují ze souboru.",
         "Zvuk z diktování jde do Offline Speech to Text ve stejném telefonu. Pokud si vyberete jinou aplikaci pro rozpoznávání řeči, dostane ho ta.",
         "Kontakty v návrzích jsou volitelné a ve výchozím stavu vypnuté.",
@@ -282,7 +282,7 @@ T["cs"] = dict(
         ("Sada českých gest, Droneboard s vlastním českým slovníkem", "78,6", "92,6", True),
         ("Skutečný telefon, 106 zadaných slovenských a anglických slov", "82,1", "94,3", True),
     ],
-    num_cap="Top-1: správné slovo je první. Top-3: je mezi prvními třemi. Měřeno na otevřené sadě gest „Sink-or-Swipe“ a na nahrávkách jednoho člověka. Berte to jako směr, ne jako slib.",
+    num_cap="Top-1: správné slovo je první. Top-3: je mezi prvními třemi. Měřeno na otevřené sadě gest „Sink-or-Swipe“ a na nahrávkách jednoho člověka. Čísla jsou proto jen orientační.",
     inst_h="instalace",
     inst_p="Nejjednodušší je Zapstore: podepsané verze a aktualizace v jedné aplikaci, bez účtu.",
     steps=[
@@ -330,7 +330,7 @@ T["de"] = dict(
     cue="mehr funktionen und details",
     feat_h="was sie heute kann",
     feat_p="Die Tastatur, die Sie kennen. Was anderswo in einer fremden Cloud läuft, bleibt hier auf dem Telefon. Sie ist bereit für den Alltag, auch in mehreren Sprachen gleichzeitig.",
-    side_a="seite a — heute",
+    side_a="seite a: heute",
     feats=[
         ("mehrsprachig wischen",
          "Wischen Sie Wörter aus mehreren Sprachen im selben Satz, ohne eine Sprachtaste anzufassen. Heute sind das Tschechisch, Slowakisch, Englisch, Deutsch, Spanisch, Niederländisch und Ungarisch, dazu Slowakisch und Tschechisch ohne diakritische Zeichen. FUTO Swipe liest die Geste, unser Decoder ergänzt die Akzente und lässt das vorherige Wort zwischen den Kandidaten entscheiden."),
@@ -347,7 +347,7 @@ T["de"] = dict(
         ("darunter steckt HeliBoard",
          "Zwischenablage-Verlauf, Einhand- und geteilte Layouts, Designs, eigene Layouts und Hardware-Tastaturen stammen aus HeliBoard."),
     ],
-    side_b="seite b — in arbeit",
+    side_b="seite b: in arbeit",
     coming=[
         "Weitere Sprachen, jeweils mit eigenem Wischwörterbuch und Wortvorhersage",
         "Eine Taste „Satz korrigieren“ mit einem kleinen Modell direkt auf dem Telefon",
@@ -360,7 +360,7 @@ T["de"] = dict(
     priv_h="nichts verlässt ihr telefon",
     priv_p="Droneboard kommt nicht ins Internet, weil Android ihm das nie erlaubt hat.",
     priv=[
-        "Keine <code>INTERNET</code>-Berechtigung, keine Analyse, keine Absturzberichte.",
+        "Droneboard hat keine <code>INTERNET</code>-Berechtigung und kann deshalb weder Nutzungsdaten noch Absturzberichte senden.",
         "Sie lädt nichts herunter. Zusätzliche Wörterbücher werden aus einer Datei importiert.",
         "Der Ton beim Diktieren geht an Offline Speech to Text auf demselben Telefon. Wenn Sie eine andere Spracherkennungs-App wählen, bekommt ihn stattdessen diese.",
         "Kontakte in den Vorschlägen sind optional und standardmäßig aus.",
@@ -373,7 +373,7 @@ T["de"] = dict(
         ("Tschechischer Gestendatensatz, Droneboard mit eigenem tschechischem Wörterbuch", "78,6", "92,6", True),
         ("Echtes Telefon, 106 vorgegebene slowakische und englische Wörter", "82,1", "94,3", True),
     ],
-    num_cap="Top-1: Das richtige Wort steht vorn. Top-3: Es ist unter den ersten drei. Gemessen mit dem offenen Datensatz „Sink-or-Swipe“ und den Aufnahmen einer Person; eine Richtung, kein Versprechen.",
+    num_cap="Top-1: Das richtige Wort steht vorn. Top-3: Es ist unter den ersten drei. Gemessen mit dem offenen Datensatz „Sink-or-Swipe“ und den Aufnahmen einer Person, die Zahlen sind also nur ein Anhaltspunkt.",
     inst_h="installation",
     inst_p="Am einfachsten über Zapstore: signierte Versionen und Updates aus einer App, ohne Konto.",
     steps=[
@@ -421,7 +421,7 @@ T["es"] = dict(
     cue="más funciones y detalles",
     feat_h="lo que hace hoy",
     feat_p="El teclado que ya conoces. Lo que en otros vive en la nube de alguien, aquí se queda en tu teléfono. Está lista para el día a día, también en varios idiomas a la vez.",
-    side_a="cara a — hoy",
+    side_a="cara a: hoy",
     feats=[
         ("deslizar en varios idiomas",
          "Desliza palabras de varios idiomas en la misma frase sin tocar ninguna tecla de idioma. Hoy son el checo, el eslovaco, el inglés, el alemán, el español, el neerlandés y el húngaro, además del eslovaco y el checo sin diacríticos. FUTO Swipe lee el gesto; nuestro decodificador añade los acentos y deja que la palabra anterior elija entre los candidatos."),
@@ -438,7 +438,7 @@ T["es"] = dict(
         ("HeliBoard por debajo",
          "El historial del portapapeles, los diseños a una mano y divididos, los temas, los diseños propios y los teclados físicos vienen de HeliBoard."),
     ],
-    side_b="cara b — en camino",
+    side_b="cara b: en camino",
     coming=[
         "Más idiomas, cada uno con su diccionario para deslizar y sus predicciones",
         "Un botón «corregir frase» con un modelo pequeño en el propio teléfono",
@@ -451,7 +451,7 @@ T["es"] = dict(
     priv_h="nada sale de tu teléfono",
     priv_p="Droneboard no puede llegar a internet porque Android nunca le dio permiso.",
     priv=[
-        "Sin permiso <code>INTERNET</code>, sin analíticas, sin informes de fallos.",
+        "No tiene el permiso <code>INTERNET</code>, así que no puede enviar analíticas ni informes de fallos.",
         "No descarga nada. Los diccionarios adicionales se importan desde un archivo.",
         "El audio del dictado va a Offline Speech to Text en el mismo teléfono. Si eliges otra aplicación de reconocimiento de voz, lo recibe esa en su lugar.",
         "Los contactos en las sugerencias son opcionales y vienen desactivados.",
@@ -464,7 +464,7 @@ T["es"] = dict(
         ("Conjunto de gestos en checo, Droneboard con su propio diccionario checo", "78,6", "92,6", True),
         ("Un teléfono real, 106 palabras propuestas en eslovaco e inglés", "82,1", "94,3", True),
     ],
-    num_cap="Top-1: la palabra correcta sale la primera. Top-3: está entre las tres primeras. Medido con el conjunto abierto «Sink-or-Swipe» y las grabaciones de una persona; una orientación, no una promesa.",
+    num_cap="Top-1: la palabra correcta sale la primera. Top-3: está entre las tres primeras. Medido con el conjunto abierto «Sink-or-Swipe» y las grabaciones de una persona, así que las cifras son solo orientativas.",
     inst_h="instalar",
     inst_p="Lo más fácil es Zapstore: versiones firmadas y actualizaciones desde una sola app, sin cuenta.",
     steps=[

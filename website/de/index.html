@@ -60,10 +60,10 @@
 <section class="panel" id="features" aria-labelledby="features-h">
   <h2 id="features-h">was sie heute kann</h2>
   <p class="lede">Die Tastatur, die Sie kennen. Was anderswo in einer fremden Cloud läuft, bleibt hier auf dem Telefon. Sie ist bereit für den Alltag, auch in mehreren Sprachen gleichzeitig.</p>
-  <p class="side-label">seite a — heute</p>
+  <p class="side-label">seite a: heute</p>
   <ol class="tracks"><li><span class="no">a1</span><h3>mehrsprachig wischen</h3><p>Wischen Sie Wörter aus mehreren Sprachen im selben Satz, ohne eine Sprachtaste anzufassen. Heute sind das Tschechisch, Slowakisch, Englisch, Deutsch, Spanisch, Niederländisch und Ungarisch, dazu Slowakisch und Tschechisch ohne diakritische Zeichen. FUTO Swipe liest die Geste, unser Decoder ergänzt die Akzente und lässt das vorherige Wort zwischen den Kandidaten entscheiden.</p></li><li><span class="no">a2</span><h3>das nächste Wort, auf dem Telefon berechnet</h3><p>Ein kleines neuronales Netz errät Ihr nächstes Wort aus dem, was Sie schon geschrieben haben. Es läuft auf dem Telefon; es gibt keinen Server, an den etwas gehen könnte.</p></li><li><span class="no">a3</span><h3>diktieren, ohne die Tastatur zu verlassen</h3><p>Tippen Sie auf das Mikrofon am Ende der Vorschlagsleiste und sprechen Sie. Die Tastatur nimmt selbst auf, über das Telefon, ein Bluetooth-Headset, LE-Audio-Kopfhörer oder Hörgeräte, und Offline Speech to Text macht daraus Text auf dem Gerät. Lange Diktate laufen auch nach einer Minute weiter. Offline Speech to Text ist eine kostenlose App, die Sie separat installieren. <a href="dictation/">Mehr zum Diktieren</a></p></li><li><span class="no">a4</span><h3>fühlt sich an wie Gboard</h3><p>Material-You-Farben, dieselben Zeichen beim langen Drücken, das getippte Wort in der Mitte der Leiste, eine Zahlenreihe in Passwortfeldern und keine stille Autokorrektur.</p></li><li><span class="no">a5</span><h3>Emoji über jeden Wortteil</h3><p>Geben Sie in der Emoji-Suche „akete“ ein, und die Rakete erscheint. Beim Schreiben zeigt die Leiste außerdem ein passendes Emoji.</p></li><li><span class="no">a6</span><h3>die Leertaste als Trackpad</h3><p>Halten Sie die Leertaste gedrückt und schieben Sie den Cursor. Auf Wunsch wechselt sie stattdessen die Sprache.</p></li><li><span class="no">a7</span><h3>darunter steckt HeliBoard</h3><p>Zwischenablage-Verlauf, Einhand- und geteilte Layouts, Designs, eigene Layouts und Hardware-Tastaturen stammen aus HeliBoard.</p></li></ol>
   <div class="side-b">
-    <p class="side-label">seite b — in arbeit</p>
+    <p class="side-label">seite b: in arbeit</p>
     <ol class="tracks b"><li><span class="no">b1</span><h3>Weitere Sprachen, jeweils mit eigenem Wischwörterbuch und Wortvorhersage</h3></li><li><span class="no">b2</span><h3>Eine Taste „Satz korrigieren“ mit einem kleinen Modell direkt auf dem Telefon</h3></li></ol>
   </div>
   <div class="shots"><figure><img src="../img/shot-swipe.webp" width="1080" height="884" alt="Droneboard im dunklen Design, auf der Leertaste steht English–Slovak; nach dem Wischen von „keyboard“ bietet die Leiste keynotes, keyboards und keypad an, rechts das Mikrofon."><figcaption>Nach dem Wischen: Vorschläge in der Leiste, rechts das Mikrofon.</figcaption></figure><figure><img src="../img/shot-emoji-search.webp" width="1080" height="1239" alt="Emoji-Suche nach dem slowakischen Wort „raketa“: Schläger, Astronauten und eine Rakete über der Tastatur."><figcaption>Die Emoji-Suche versteht auch Slowakisch: <span lang="sk">„raketa“</span>.</figcaption></figure></div>
@@ -81,7 +81,7 @@
     <div>
       <h2 id="privacy-h">nichts verlässt ihr telefon</h2>
       <p class="lede">Droneboard kommt nicht ins Internet, weil Android ihm das nie erlaubt hat.</p>
-      <ul class="plainlist"><li>Keine <code>INTERNET</code>-Berechtigung, keine Analyse, keine Absturzberichte.</li><li>Sie lädt nichts herunter. Zusätzliche Wörterbücher werden aus einer Datei importiert.</li><li>Der Ton beim Diktieren geht an Offline Speech to Text auf demselben Telefon. Wenn Sie eine andere Spracherkennungs-App wählen, bekommt ihn stattdessen diese.</li><li>Kontakte in den Vorschlägen sind optional und standardmäßig aus.</li></ul>
+      <ul class="plainlist"><li>Droneboard hat keine <code>INTERNET</code>-Berechtigung und kann deshalb weder Nutzungsdaten noch Absturzberichte senden.</li><li>Sie lädt nichts herunter. Zusätzliche Wörterbücher werden aus einer Datei importiert.</li><li>Der Ton beim Diktieren geht an Offline Speech to Text auf demselben Telefon. Wenn Sie eine andere Spracherkennungs-App wählen, bekommt ihn stattdessen diese.</li><li>Kontakte in den Vorschlägen sind optional und standardmäßig aus.</li></ul>
       <p class="check"><strong>Prüfen Sie es selbst:</strong> Einstellungen → Apps → Droneboard → Berechtigungen. Netzwerkzugriff steht dort nicht.</p>
     </div>
     <div>
@@ -89,7 +89,7 @@
       <table class="stats" aria-labelledby="numbers-h">
         <thead><tr><th scope="col">test</th><th scope="col" class="n">top-1</th><th scope="col" class="n">top-3</th></tr></thead>
         <tbody><tr><th scope="row">Tschechischer Gestendatensatz, Googles Gestenbibliothek (wie in HeliBoard)</th><td class="n">82,4</td><td class="n">96,3</td></tr><tr class=us><th scope="row">Tschechischer Gestendatensatz, Droneboard mit eigenem tschechischem Wörterbuch</th><td class="n">78,6</td><td class="n">92,6</td></tr><tr class=us><th scope="row">Echtes Telefon, 106 vorgegebene slowakische und englische Wörter</th><td class="n">82,1</td><td class="n">94,3</td></tr></tbody>
-        <caption>Top-1: Das richtige Wort steht vorn. Top-3: Es ist unter den ersten drei. Gemessen mit dem offenen Datensatz „Sink-or-Swipe“ und den Aufnahmen einer Person; eine Richtung, kein Versprechen.</caption>
+        <caption>Top-1: Das richtige Wort steht vorn. Top-3: Es ist unter den ersten drei. Gemessen mit dem offenen Datensatz „Sink-or-Swipe“ und den Aufnahmen einer Person, die Zahlen sind also nur ein Anhaltspunkt.</caption>
       </table>
     </div>
   </div>
