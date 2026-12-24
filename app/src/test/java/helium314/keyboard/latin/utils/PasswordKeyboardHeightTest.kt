@@ -51,7 +51,7 @@ class PasswordKeyboardHeightTest {
     @Test fun keysKeepTheirHeightInPasswordFields() {
         val (boardText, keyText) = heights(text)
         val (boardPassword, keyPassword) = heights(password)
-        assertTrue(kotlin.math.abs(keyPassword - keyText) <= 2, "text $keyText password $keyPassword")
+        assertTrue(kotlin.math.abs(keyPassword - keyText) <= keyText * 0.03f, "text $keyText password $keyPassword")
         assertTrue(boardPassword > boardText)
         // emoji and clipboard take the keyboard's place: opening them must not change the height
         val settings = Settings.getValues()

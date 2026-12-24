@@ -20,7 +20,6 @@ import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.WindowMetrics;
 
-import helium314.keyboard.keyboard.internal.KeyboardParams;
 import helium314.keyboard.latin.R;
 import helium314.keyboard.latin.settings.SettingsValues;
 
@@ -64,6 +63,9 @@ public final class ResourceUtils {
         return windowBounds.width() - insets.left - insets.right;
     }
 
+    /** A number row on top of the four rows; more than 5/4, because paddings and gaps grow with the height. */
+    private static final float NUMBER_ROW_HEIGHT_FACTOR = 1.33f;
+
     public static int getSecondaryKeyboardHeight(final Resources res, final SettingsValues settingsValues) {
         final int keyboardHeight = getKeyboardHeight(res, settingsValues, settingsValues.mInputAttributes.mInputType);
         if (settingsValues.mToolbarMode == ToolbarMode.HIDDEN && ! settingsValues.mToolbarHidingGlobal) {
@@ -94,13 +96,12 @@ public final class ResourceUtils {
             return height;
         final int screenHeight = res.getDisplayMetrics().heightPixels;
         final int maxHeight = (int) res.getFraction(R.fraction.config_max_keyboard_height, screenHeight, screenHeight);
-        final int rows = KeyboardParams.DEFAULT_KEYBOARD_ROWS;
-        return Math.max(height, Math.min(height * (rows + 1) / rows, maxHeight));
+        return Math.max(height, Math.min((int) (height * NUMBER_ROW_HEIGHT_FACTOR), maxHeight));
     }
 
     public static int getDefaultKeyboardHeight(final Resources res, final boolean showsNumberRow) {
         final DisplayMetrics dm = res.getDisplayMetrics();
-        final float keyboardHeight = res.getDimension(R.dimen.config_default_keyboard_height) * (showsNumberRow ? 1.33f : 1f);
+        final float keyboardHeight = res.getDimension(R.dimen.config_default_keyboard_height) * (showsNumberRow ? NUMBER_ROW_HEIGHT_FACTOR : 1f);
         final float maxKeyboardHeight = res.getFraction(
                 R.fraction.config_max_keyboard_height, dm.heightPixels, dm.heightPixels);
         float minKeyboardHeight = res.getFraction(
